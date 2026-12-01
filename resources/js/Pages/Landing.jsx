@@ -71,10 +71,14 @@ export default function Landing({ bestiary }) {
             // Header: pinned screen, layers slide up at their own speed (half the travel on phones).
             const travel = (mobile ? 0.5 : 1) * window.innerHeight;
             const rift = gsap.timeline({ scrollTrigger: { trigger: '[data-rift]', start: 'top top', end: 'bottom bottom', scrub: 0.6 } });
-            gsap.utils.toArray('[data-rift-layer]').forEach((el) => rift.to(el, { y: -Number(el.dataset.riftLayer) * travel, ease: 'none' }, 0));
-            rift.to('[data-rift-title]', { y: -0.35 * travel, opacity: 0, ease: 'power1.in' }, 0)
-                .to('[data-rift-hint]', { opacity: 0, ease: 'none', duration: 0.2 }, 0)
-                .to('[data-rift-cold]', { opacity: 1, ease: 'none' }, 0);
+            // The timeline is one unit long, so positions below read as shares of the header's scroll.
+            rift.to({}, { duration: 1 }, 0);
+            gsap.utils.toArray('[data-rift-layer]').forEach((el) => rift.to(el, { y: -Number(el.dataset.riftLayer) * travel, ease: 'none', duration: 1 }, 0));
+            rift.to('[data-rift-title]', { y: -0.35 * travel, opacity: 0, ease: 'power1.in', duration: 0.6 }, 0)
+                .to('[data-rift-hint]', { opacity: 0, ease: 'none', duration: 0.15 }, 0)
+                .to('[data-rift-cold]', { opacity: 1, ease: 'none', duration: 1 }, 0)
+                .to('[data-rift-fade]', { opacity: 1, ease: 'power1.inOut', duration: 0.35 }, 0.6)
+                .to('[data-rift-dim]', { opacity: 0.88, ease: 'power1.in', duration: 0.25 }, 0.75);
             gsap.utils.toArray('[data-fade]').forEach((el) =>
                 gsap.from(el, { opacity: 0, y: 40, duration: 0.8, scrollTrigger: { trigger: el, start: 'top 85%' } }));
             // Rock layers: lighter on phones.
@@ -111,7 +115,7 @@ export default function Landing({ bestiary }) {
             <main>
                 <RiftHero playHref={playHref} cta={copy.cta} tagline={copy.tagline} />
 
-                <section id="descent" className="relative overflow-hidden px-4 py-24">
+                <section id="descent" className="relative z-10 -mt-[35vh] overflow-x-clip px-4 pb-24 pt-8">
                     <div aria-hidden data-layer="120" className="absolute -left-10 top-10 h-72 w-72 rounded-full bg-abyss-1/10 blur-3xl" />
                     <div aria-hidden data-layer="220" className="absolute -right-10 top-1/2 h-80 w-80 rounded-full bg-abyss-2/10 blur-3xl" />
                     <div className="relative mx-auto grid max-w-5xl gap-6 md:grid-cols-3">

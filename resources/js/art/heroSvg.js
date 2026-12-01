@@ -40,35 +40,35 @@ function helm(cls, r, rim, eye, boss) {
     };
     const crown = boss ? `<path d="M82 80 L86 60 L92 76 L100 54 L108 76 L114 60 L118 80 Z"/>` : '';
     const eyes = `<rect x="91" y="95" width="6" height="2.6" rx="1" fill="${eye}" stroke="none"/><rect x="103" y="95" width="6" height="2.6" rx="1" fill="${eye}" stroke="none"/>`;
-    return `<g fill="${DARK}" stroke="${rim}" stroke-width="2" filter="url(#rim)">${parts[cls] ?? parts.blade}${crown}</g><g filter="url(#glow)">${eyes}</g>`;
+    return `<g fill="url(#shade)" stroke="${rim}" stroke-opacity="0.75" stroke-width="1.2" filter="url(#rim)">${parts[cls] ?? parts.blade}${crown}</g><g filter="url(#glow)">${eyes}</g>`;
 }
 
 function weapon(cls, rim, glow, accent, faction, r) {
     switch (cls) {
         case 'guardian':
-            return `<g fill="${DARK}" stroke="${rim}" stroke-width="2.2" filter="url(#rim)">
+            return `<g fill="url(#shade)" stroke="${rim}" stroke-opacity="0.75" stroke-width="1.2" filter="url(#rim)">
                 <path d="M46 132 L94 132 L94 170 Q94 200 70 214 Q46 200 46 170 Z"/>
-                <path d="M134 150 L140 150 L141 212 L133 212 Z"/><rect x="128" y="146" width="18" height="5"/></g>
+                <path d="M134 150 L140 150 L141 212 L133 212 Z" fill="url(#metal)"/><rect x="128" y="146" width="18" height="5"/></g>
                 <g filter="url(#glow)">${EMBLEM[faction]?.(70, 166, glow) ?? ''}</g>`;
         case 'blade': {
             const tip = 52 - r() * 14;
-            return `<g fill="${DARK}" stroke="${rim}" stroke-width="2" filter="url(#rim)">
-                <path d="M136 170 L${170 + r() * 6} ${tip} L${176 + r() * 6} ${tip + 4} L142 172 Z"/><path d="M128 162 L150 176 L146 180 L124 166 Z"/>
-                <path d="M64 170 L44 214 L49 216 L69 172 Z"/></g>
+            return `<g fill="url(#shade)" stroke="${rim}" stroke-opacity="0.75" stroke-width="1.2" filter="url(#rim)">
+                <path d="M136 170 L${170 + r() * 6} ${tip} L${176 + r() * 6} ${tip + 4} L142 172 Z" fill="url(#metal)"/><path d="M128 162 L150 176 L146 180 L124 166 Z"/>
+                <path d="M64 170 L44 214 L49 216 L69 172 Z" fill="url(#metal)"/></g>
                 <path d="M138 168 L${172} ${tip + 2}" stroke="${accent}" stroke-width="1" opacity="0.8" filter="url(#glow)"/>`;
         }
         case 'marksman':
             return `<g fill="none" stroke="${rim}" stroke-width="3" filter="url(#rim)"><path d="M60 104 Q18 162 60 222"/></g>
                 <path d="M60 104 L60 222" stroke="${accent}" stroke-width="1" opacity="0.7"/>
                 <path d="M60 163 L132 150" stroke="${rim}" stroke-width="2"/><path d="M132 150 L124 145 L125 154 Z" fill="${glow}" filter="url(#glow)"/>
-                <g fill="${DARK}" stroke="${rim}" stroke-width="1.6"><path d="M124 124 L134 120 L142 170 L132 172 Z"/></g>`;
+                <g fill="url(#shade)" stroke="${rim}" stroke-opacity="0.75" stroke-width="1.2"><path d="M124 124 L134 120 L142 170 L132 172 Z"/></g>`;
         case 'mage':
-            return `<g fill="${DARK}" stroke="${rim}" stroke-width="2" filter="url(#rim)"><path d="M140 72 L145 72 L147 246 L141 246 Z"/></g>
+            return `<g fill="url(#shade)" stroke="${rim}" stroke-opacity="0.75" stroke-width="1.2" filter="url(#rim)"><path d="M140 72 L145 72 L147 246 L141 246 Z"/></g>
                 <g filter="url(#glow)"><circle cx="142" cy="62" r="11" fill="${glow}"/><circle cx="142" cy="62" r="5" fill="${accent}"/>
                 ${[0, 1, 2].map((i) => `<circle cx="${60 + r() * 20}" cy="${90 + i * 34 + r() * 10}" r="${1.6 + r() * 1.8}" fill="${glow}" opacity="${0.5 + r() * 0.5}"/>`).join('')}</g>`;
         case 'warden':
             return `<ellipse cx="100" cy="90" rx="30" ry="9" fill="none" stroke="${glow}" stroke-width="2" opacity="0.8" filter="url(#glow)"/>
-                <g fill="${DARK}" stroke="${rim}" stroke-width="2" filter="url(#rim)"><path d="M55 96 L60 96 L61 246 L55 246 Z"/><path d="M50 98 L66 98 L64 122 L52 122 Z"/></g>
+                <g fill="url(#shade)" stroke="${rim}" stroke-opacity="0.75" stroke-width="1.2" filter="url(#rim)"><path d="M55 96 L60 96 L61 246 L55 246 Z"/><path d="M50 98 L66 98 L64 122 L52 122 Z"/></g>
                 <g filter="url(#glow)"><rect x="54" y="103" width="8" height="15" rx="2" fill="${glow}"/><rect x="56" y="106" width="4" height="9" fill="${accent}"/></g>`;
         default:
             return '';
@@ -76,9 +76,65 @@ function weapon(cls, rim, glow, accent, faction, r) {
 }
 
 
+// Armour and cloth detail over the humanoid body: belt, plate seams, rivets, gauntlets, knee guards.
+function armour(cls, rim, glow, accent, r) {
+    const seam = `stroke="${rim}" stroke-opacity="0.45" stroke-width="1" fill="none"`;
+    const heavy = cls === 'guardian' || cls === 'blade';
+    return `
+        <path d="M84 134 Q100 ${142 + r() * 3} 116 134" ${seam}/><path d="M86 154 Q100 160 114 154" ${seam}/>
+        ${heavy ? `<path d="M80 168 Q100 176 120 168" ${seam}/><path d="M100 122 L100 176" ${seam}/>` : `<path d="M92 124 L100 140 L108 124" ${seam}/>`}
+        <path d="M75 182 Q100 188 125 182" stroke="${rim}" stroke-opacity="0.55" stroke-width="2.4" fill="none"/>
+        <circle cx="100" cy="185.5" r="2.4" fill="none" stroke="${accent}" stroke-opacity="0.8" stroke-width="1"/>
+        ${[[66, 124], [79, 119], [121, 119], [134, 124]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="${accent}" opacity="0.75"/>`).join('')}
+        <rect x="57" y="166" width="11" height="9" rx="2" fill="url(#shade)" stroke="${rim}" stroke-opacity="0.7" stroke-width="1"/>
+        <rect x="132" y="164" width="11" height="9" rx="2" fill="url(#shade)" stroke="${rim}" stroke-opacity="0.7" stroke-width="1"/>
+        ${heavy ? `<path d="M88 212 L94 208 L98 214 Z M112 212 L106 208 L102 214 Z" fill="${rim}" opacity="0.55"/>` : ''}`;
+}
+
+// Cloak folds that fall into darkness.
+function folds(rim, r) {
+    return Array.from({ length: 4 }, (_, i) => {
+        const x = 82 + i * 12 + r() * 4;
+        return `<path d="M${x} 140 Q${x - 6 + r() * 12} 200 ${x - 8 + r() * 6} 244" stroke="${rim}" stroke-opacity="${0.12 + r() * 0.12}" stroke-width="1.4" fill="none"/>`;
+    }).join('');
+}
+
+// Class aura, drawn behind the figure.
+function aura(cls, glow, accent, r) {
+    switch (cls) {
+        case 'mage':
+            return `<g filter="url(#glow)" opacity="0.85"><ellipse cx="100" cy="236" rx="62" ry="12" fill="none" stroke="${glow}" stroke-width="1.4" stroke-dasharray="6 5"/>
+                ${Array.from({ length: 8 }, (_, i) => { const a = (i / 8) * Math.PI * 2; return `<rect x="${(100 + Math.cos(a) * 62 - 2).toFixed(1)}" y="${(236 + Math.sin(a) * 12 - 2).toFixed(1)}" width="4" height="4" fill="${accent}" transform="rotate(45 ${(100 + Math.cos(a) * 62).toFixed(1)} ${(236 + Math.sin(a) * 12).toFixed(1)})"/>`; }).join('')}</g>`;
+        case 'warden':
+            return `<path d="M76 0 L124 0 L116 246 L84 246 Z" fill="url(#pillar)" opacity="0.55"/>`;
+        case 'guardian':
+            return `<g opacity="0.7" filter="url(#glow)"><ellipse cx="100" cy="246" rx="52" ry="9" fill="none" stroke="${glow}" stroke-width="1.6"/><ellipse cx="100" cy="246" rx="38" ry="6" fill="none" stroke="${glow}" stroke-width="0.8"/></g>`;
+        case 'marksman':
+            return `<g fill="none" stroke="${glow}" stroke-opacity="0.45" stroke-width="1.2">${[0, 1, 2].map((i) => `<path d="M${20 + i * 6} ${120 + i * 26} Q60 ${110 + i * 26} 100 ${124 + i * 26}"/>`).join('')}</g>`;
+        default:
+            return `<g filter="url(#glow)">${Array.from({ length: 6 }, () => `<path d="M${150 + r() * 30} ${60 + r() * 90} l${2 + r() * 4} ${-3 - r() * 4}" stroke="${accent}" stroke-width="1.4"/>`).join('')}</g>`;
+    }
+}
+
+// Rarity: epic heroes trail violet embers, legendaries carry a crown of light.
+function rarityFx(rarity, r) {
+    if (rarity === 'legendary') {
+        const rays = Array.from({ length: 14 }, (_, i) => {
+            const a = (i / 14) * Math.PI * 2;
+            const len = 22 + (i % 2) * 12;
+            return `<path d="M${(100 + Math.cos(a) * 20).toFixed(1)} ${(92 + Math.sin(a) * 20).toFixed(1)} L${(100 + Math.cos(a) * (20 + len)).toFixed(1)} ${(92 + Math.sin(a) * (20 + len)).toFixed(1)}" stroke="#ffd98a" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round"/>`;
+        }).join('');
+        return `<g filter="url(#glow)">${rays}${Array.from({ length: 10 }, () => `<circle cx="${40 + r() * 120}" cy="${40 + r() * 190}" r="${0.8 + r() * 1.6}" fill="#ffd98a" opacity="${0.4 + r() * 0.5}"/>`).join('')}</g>`;
+    }
+    if (rarity === 'epic') {
+        return `<g filter="url(#glow)">${Array.from({ length: 9 }, () => `<circle cx="${40 + r() * 120}" cy="${60 + r() * 180}" r="${0.8 + r() * 1.4}" fill="#C084FC" opacity="${0.4 + r() * 0.5}"/>`).join('')}</g>`;
+    }
+    return '';
+}
+
 // Enemy species per biome. Returns null when the biome uses the humanoid body (halls, drowned, bone get armour or rags on top).
 function creature(biome, cls, r, rim, glow, accent) {
-    const g = (inner) => `<g fill="${DARK}" stroke="${rim}" stroke-width="2" filter="url(#rim)">${inner}</g>`;
+    const g = (inner) => `<g fill="url(#shade)" stroke="${rim}" stroke-opacity="0.75" stroke-width="1.2" filter="url(#rim)">${inner}</g>`;
     const eye = (x, y, rr = 3) => `<circle cx="${x}" cy="${y}" r="${rr}" fill="#ff3b3b" filter="url(#glow)"/>`;
     switch (biome % 6) {
         case 1: { // Fungal Caverns: spore beasts with wide caps
@@ -145,27 +201,34 @@ export function heroSvg(unit, variant = 'figure') {
 
     const hem = Array.from({ length: 7 }, (_, i) => `L${134 - i * 11.3} ${244 + (enemy ? r() * 12 : r() * 5)}`).join(' ');
     const body = `
-        <path d="M80 118 Q58 190 64 246 ${hem} L136 246 Q142 190 120 118 Z" fill="${cloth}" stroke="${rim}" stroke-width="1.4" opacity="0.95"/>
-        <g fill="${DARK}" stroke="${rim}" stroke-width="2" filter="url(#rim)">
+        <path d="M80 118 Q58 190 64 246 ${hem} L136 246 Q142 190 120 118 Z" fill="url(#cloak)" stroke="${rim}" stroke-opacity="0.55" stroke-width="1.2"/>${folds(rim, r)}
+        <g fill="url(#shade)" stroke="${rim}" stroke-opacity="0.75" stroke-width="1.2" filter="url(#rim)">
             <path d="M84 246 L88 186 L100 182 L112 186 L116 246 L106 246 L100 204 L94 246 Z"/>
             <path d="M77 122 Q100 108 123 122 L127 188 Q100 198 73 188 Z"/>
             <path d="M70 126 L58 172 L67 175 L81 134 Z"/><path d="M130 126 L142 170 L133 173 L119 134 Z"/>
             <ellipse cx="74" cy="124" rx="${13 + r() * 4}" ry="9"/><ellipse cx="126" cy="124" rx="${13 + r() * 4}" ry="9"/>
         </g>
+        ${armour(unit.class, rim, glow, accent, r)}
         ${enemy ? '' : `<g filter="url(#glow)" opacity="0.9">${EMBLEM[unit.faction]?.(100, 148, glow) ?? ''}</g>`}`;
 
     const species = enemy ? creature(unit.biome ?? 0, unit.class, r, rim, glow, accent) : null;
-    const crown = unit.boss && species ? `<g fill="${DARK}" stroke="${rim}" stroke-width="2"><path d="M78 ${species.includes('M100 4') ? 58 : 70} L84 48 L92 64 L100 40 L108 64 L116 48 L122 70 Z"/></g>` : '';
+    const crown = unit.boss && species ? `<g fill="url(#shade)" stroke="${rim}" stroke-opacity="0.75" stroke-width="1.2"><path d="M78 ${species.includes('M100 4') ? 58 : 70} L84 48 L92 64 L100 40 L108 64 L116 48 L122 70 Z"/></g>` : '';
     const look = species
         ? species + crown
         : `${body}${enemy ? humanoidDressing(unit.biome ?? 0, r, rim, glow) : ''}${helm(unit.class, r, rim, eye, unit.boss)}${weapon(unit.class, rim, glow, accent, unit.faction, r)}`;
     const figure = `<g ${unit.boss ? 'transform="translate(100 246) scale(1.12) translate(-100 -246)"' : ''}>
         <ellipse cx="100" cy="248" rx="46" ry="7" fill="#000" opacity="0.55"/>
-        ${look}</g>`;
+        ${species ? '' : aura(unit.class, glow, accent, r)}
+        ${look}
+        ${enemy ? '' : rarityFx(unit.rarity, r)}</g>`;
 
     const defs = `<defs>
         <radialGradient id="back" cx="50%" cy="42%" r="55%"><stop offset="0" stop-color="${back}" stop-opacity="0.75"/><stop offset="0.45" stop-color="${back}" stop-opacity="0.22"/><stop offset="1" stop-color="${back}" stop-opacity="0"/></radialGradient>
         <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${enemy ? biome.sky[0] : cloth}"/><stop offset="1" stop-color="#07080D"/></linearGradient>
+        <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${rim}" stop-opacity="0.75"/><stop offset="0.14" stop-color="#11131d"/><stop offset="0.5" stop-color="#05060a"/><stop offset="0.86" stop-color="#11131d"/><stop offset="1" stop-color="${rim}" stop-opacity="0.75"/></linearGradient>
+        <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${accent}"/><stop offset="0.35" stop-color="${rim}"/><stop offset="1" stop-color="#1a1d28"/></linearGradient>
+        <linearGradient id="cloak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cloth}"/><stop offset="0.6" stop-color="${cloth}" stop-opacity="0.85"/><stop offset="1" stop-color="#05060a" stop-opacity="0.9"/></linearGradient>
+        <linearGradient id="pillar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${glow}" stop-opacity="0"/><stop offset="0.5" stop-color="${glow}" stop-opacity="0.35"/><stop offset="1" stop-color="${glow}" stop-opacity="0.05"/></linearGradient>
         <filter id="rim" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceAlpha" stdDeviation="0" result="a"/><feDropShadow dx="0" dy="0" stdDeviation="2.2" flood-color="${rim}" flood-opacity="0.85"/></filter>
         <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     </defs>`;

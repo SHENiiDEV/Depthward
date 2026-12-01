@@ -132,6 +132,9 @@ export default function RiftHero({ playHref, cta, tagline }) {
                         <VectorLayer kind={l.key} />
                     </div>
                 ))}
+                {/* End of the descent: the picture dissolves into the page colour, so the next section has no seam */}
+                <div data-rift-fade aria-hidden className="pointer-events-none absolute inset-0 z-[5] opacity-0" style={{ background: 'linear-gradient(to bottom, rgba(7,8,13,0) 0%, rgba(7,8,13,0.6) 35%, #07080D 72%)' }} />
+                <div data-rift-dim aria-hidden className="pointer-events-none absolute inset-0 z-[5] bg-[#07080D] opacity-0" />
                 {/* Light turns colder as the camera sinks */}
                 <div data-rift-cold aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_80%,#22D3EE55,transparent_60%)] opacity-0" />
                 <div data-rift-title className="relative z-10 flex h-full flex-col items-center justify-center px-4 text-center">
