@@ -14,3 +14,8 @@ export function rasterUrl(key, variant) {
 // public/art/landing/ and set this to true. Layers 1-4 need transparent backgrounds.
 export const LANDING_RASTER = false;
 export const LANDING_RASTER_MOBILE = false;
+
+// Landing header as a scroll-scrubbed image sequence (frames cut from a 10 s video), used instead of the layers.
+// Example: { count: 120, desktop: '/art/landing/frames/d', mobile: '/art/landing/frames/m', ext: 'webp' }
+// Files: <folder>/frame-0001.webp ... frame-0120.webp. mobile is optional (falls back to desktop).
+export const LANDING_FRAMES = null;

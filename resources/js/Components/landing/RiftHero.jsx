@@ -1,7 +1,8 @@
 import { Link } from '@inertiajs/react';
 import { useMemo } from 'react';
 import { heroDataUrl } from '../../art/heroSvg';
-import { LANDING_RASTER, LANDING_RASTER_MOBILE } from '../../art/manifest';
+import { LANDING_FRAMES, LANDING_RASTER, LANDING_RASTER_MOBILE } from '../../art/manifest';
+import RiftFrames from './RiftFrames';
 
 // Scroll-driven header: the screen stays pinned while five layers slide up at different speeds,
 // so the camera seems to sink into the Rift. Speeds are read by the GSAP timeline in Landing.jsx.
@@ -114,7 +115,8 @@ export default function RiftHero({ playHref, cta, tagline }) {
     return (
         <section data-rift className="relative h-[260vh]">
             <div className="sticky top-0 h-screen overflow-hidden">
-                {RIFT_LAYERS.map((l, i) => (
+                {LANDING_FRAMES && <RiftFrames cfg={LANDING_FRAMES} />}
+                {!LANDING_FRAMES && RIFT_LAYERS.map((l, i) => (
                     <div key={l.key} data-rift-layer={l.speed} className="absolute inset-x-0 top-0 will-change-transform" aria-hidden
                         style={{
                             height: l.key === 'far' || l.key === 'mid' ? `${Math.round(100 * (1 + l.speed) + 15)}vh` : '115vh',
