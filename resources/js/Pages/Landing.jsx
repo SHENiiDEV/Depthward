@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useEffect, useRef, useState } from 'react';
 import BattleCanvas from '../Components/landing/BattleCanvas';
 import AbyssBoss from '../Components/landing/AbyssBoss';
+import Bestiary from '../Components/landing/Bestiary';
 import DepthScene from '../Components/DepthScene';
 import { ArenaScene, CampScene, TowerScene } from '../Components/Scenes';
 import FogCanvas from '../Components/landing/FogCanvas';
@@ -42,7 +43,7 @@ const heroes = [
     { key: 'embris', name: 'Embris', cls: 'Warden', class: 'warden', faction: 'ashen', factionLabel: 'Ashen', rarity: 'Legendary' },
 ];
 
-export default function Landing() {
+export default function Landing({ bestiary }) {
     const { auth } = usePage().props;
     const root = useRef(null);
     const depthEl = useRef(null);
@@ -122,6 +123,8 @@ export default function Landing() {
                         ))}
                     </div>
                 </section>
+
+                <Bestiary layers={bestiary} />
 
                 <section className="py-20">
                     <h2 data-fade className="mb-8 text-center font-display text-3xl">Heroes</h2>

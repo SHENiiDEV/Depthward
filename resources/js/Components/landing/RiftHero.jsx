@@ -118,7 +118,7 @@ function RasterLayers({ layers }) {
 
 export default function RiftHero({ playHref, cta, tagline }) {
     return (
-        <section data-rift className="relative h-[260vh]">
+        <section data-rift className="relative" style={{ height: `${LANDING_FRAMES?.scroll ?? 260}vh` }}>
             <div className="sticky top-0 h-screen overflow-hidden">
                 {LANDING_FRAMES && <RiftFrames cfg={LANDING_FRAMES} />}
                 {!LANDING_FRAMES && LANDING_RASTER && <RasterLayers layers={LANDING_RASTER} />}

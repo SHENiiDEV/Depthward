@@ -24,4 +24,8 @@ export const LANDING_RASTER = [
 // Landing header as a scroll-scrubbed image sequence (frames cut from a 10 s video), used instead of the layers.
 // Example: { count: 120, desktop: '/art/landing/frames/d', mobile: '/art/landing/frames/m', ext: 'webp' }
 // Files: <folder>/frame-0001.webp ... frame-0120.webp. mobile is optional (falls back to desktop).
-export const LANDING_FRAMES = null;
+// Cut from the 30 s Gemini clip with variable sampling: the calm magic on the ledge (0-11 s) and the deep view
+// (12.8-22 s) at 4 frames per second, the camera drop between them (11-12.8 s) at the full 24, so the drop gets about
+// a third of the scroll. Mobile frames are a 9:16 crop that pans from the squad to the centre during the drop.
+// scroll: height of the pinned header in vh (more = slower playback).
+export const LANDING_FRAMES = { count: 124, desktop: '/art/landing/frames/d', mobile: '/art/landing/frames/m', ext: 'webp', scroll: 320 };
