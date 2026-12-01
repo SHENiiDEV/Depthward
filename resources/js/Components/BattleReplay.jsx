@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from './landing/hooks';
 import { Button } from './ui';
 import { sfx } from '../sound';
-import { SCENE_H, SCENE_W, drawBackground, drawUltimates, drawUnit, lightOf, loadSprites, scenePos } from '../art/battleScene';
+import { SCENE_H, SCENE_W, drawBackground, drawHud, drawUltimates, drawUnit, lightOf, loadSprites, scenePos } from '../art/battleScene';
 
 const W = SCENE_W, H = SCENE_H;
 
@@ -49,6 +49,7 @@ export default function BattleReplay({ log, onClose }) {
                 u.lunge = Math.max(0, u.lunge - 0.05 * k); u.flash = Math.max(0, u.flash - 0.08 * k);
                 if (u.dead) u.deadFor += Math.min(dt, 100);
             }
+            for (const u of order) drawHud(ctx, u);
             drawUltimates(ctx, ults, still);
             for (const r of ults) r.life -= 0.03 * Math.max(1, Math.min(dt, 100) / 16);
             const finished = t >= end;

@@ -87,14 +87,21 @@ export function drawUnit(ctx, u, img, now, still) {
         ctx.fillStyle = u.side === 'a' ? '#22D3EE' : '#E5484D';
         ctx.beginPath(); ctx.arc(u.x, u.y, 20, 0, 7); ctx.fill();
     }
-    ctx.globalAlpha = alpha;
-    if (!u.dead) {
-        ctx.fillStyle = '#1B1E2A'; ctx.fillRect(u.x - 26, y - 8, 52, 5);
-        ctx.fillStyle = u.side === 'a' ? '#22D3EE' : '#E5484D'; ctx.fillRect(u.x - 26, y - 8, 52 * Math.max(0, u.hp / u.max), 5);
-        ctx.fillStyle = '#ECE9E1'; ctx.font = '11px Inter, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(u.name.replace('Boss: ', ''), u.x, u.y + 48);
-    }
+    u.hudY = y;
     ctx.globalAlpha = 1;
+}
+
+/** Name and health bar, drawn after every figure so overlapping rows never hide them. */
+export function drawHud(ctx, u) {
+    if (u.dead || u.hudY === undefined) return;
+    const y = u.hudY - 6;
+    ctx.fillStyle = 'rgba(7,8,13,0.7)'; ctx.fillRect(u.x - 28, y - 1, 56, 7);
+    ctx.fillStyle = u.side === 'a' ? '#22D3EE' : '#E5484D'; ctx.fillRect(u.x - 27, y, 54 * Math.max(0, u.hp / u.max), 5);
+    ctx.font = '600 10px Inter, sans-serif'; ctx.textAlign = 'center';
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(7,8,13,0.85)';
+    const label = u.name.replace('Boss: ', '');
+    ctx.strokeText(label, u.x, y - 4);
+    ctx.fillStyle = '#ECE9E1'; ctx.fillText(label, u.x, y - 4);
 }
 
 /** Ultimate: the screen darkens and a ring of the caster's light bursts out. */

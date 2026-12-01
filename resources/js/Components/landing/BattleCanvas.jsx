@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { SCENE_H, SCENE_W, drawBackground, drawUltimates, drawUnit, lightOf, loadSprites, scenePos } from '../../art/battleScene';
+import { SCENE_H, SCENE_W, drawBackground, drawHud, drawUltimates, drawUnit, lightOf, loadSprites, scenePos } from '../../art/battleScene';
 
 // Looped, muted auto-battle demo on the real battle scene, starts when visible.
 // The fight itself is a client-side loop for show only; real fights are computed on the server.
@@ -45,6 +45,7 @@ export default function BattleCanvas({ still = false }) {
                 u.lunge = Math.max(0, u.lunge - 0.05 * dt / 16); u.flash = Math.max(0, u.flash - 0.08 * dt / 16);
                 if (u.dead) u.deadFor += dt;
             }
+            for (const u of units) drawHud(ctx, u);
             drawUltimates(ctx, ults, still);
             ults = ults.map((r) => ({ ...r, life: r.life - 0.03 * dt / 16 })).filter((r) => r.life > 0);
             raf = requestAnimationFrame(loop);
