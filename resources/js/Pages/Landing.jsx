@@ -88,7 +88,12 @@ export default function Landing() {
 
     return (
         <div ref={root} className="relative">
-            <Head title="There is no bottom" />
+            <Head title="There is no bottom">
+                <meta name="description" content="There is no bottom. How deep will you go? A free dark-fantasy auto-battler with an endless descent." />
+                <meta property="og:title" content="Depthward — There is no bottom" />
+                <meta property="og:image" content="/art/landing/og-image.webp" />
+                <meta name="twitter:card" content="summary_large_image" />
+            </Head>
             {/* Static fallback bg for phones / reduced motion; canvas fog on capable devices. */}
             <div aria-hidden className="fixed inset-0 -z-20 bg-[radial-gradient(ellipse_at_top,#1a1440,#07080D_65%)]" />
             <div aria-hidden data-darken className="pointer-events-none fixed inset-0 -z-10 bg-black opacity-0" style={{ opacity: still ? 0.5 : undefined }} />

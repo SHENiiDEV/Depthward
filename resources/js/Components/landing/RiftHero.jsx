@@ -1,7 +1,8 @@
 import { Link } from '@inertiajs/react';
 import { useMemo } from 'react';
 import { heroDataUrl } from '../../art/heroSvg';
-import { LANDING_FRAMES, LANDING_RASTER, LANDING_RASTER_MOBILE } from '../../art/manifest';
+import { LANDING_FRAMES, LANDING_RASTER } from '../../art/manifest';
+import { useIsMobile } from './hooks';
 import RiftFrames from './RiftFrames';
 
 // Scroll-driven header: the screen stays pinned while five layers slide up at different speeds,
@@ -102,13 +103,17 @@ function VectorLayer({ kind }) {
     return <svg viewBox="0 0 1600 1000" preserveAspectRatio={stretch ? 'none' : 'xMidYMid slice'} className="absolute inset-0 h-full w-full">{art}</svg>;
 }
 
-function RasterLayer({ index }) {
-    return (
-        <picture>
-            {LANDING_RASTER_MOBILE && <source media="(max-width: 767px)" srcSet={`/art/landing/layer-${index}-m.webp`} />}
-            <img src={`/art/landing/layer-${index}.webp`} alt="" className="absolute inset-0 h-full w-full object-cover" />
-        </picture>
-    );
+const fade = { maskImage: 'linear-gradient(to bottom, #000 72%, transparent)', WebkitMaskImage: 'linear-gradient(to bottom, #000 72%, transparent)' };
+
+function RasterLayers({ layers }) {
+    const mobile = useIsMobile();
+    return layers.map((l, i) => (
+        <div key={l.src} data-rift-layer={l.speed} aria-hidden className="absolute inset-x-0 will-change-transform" style={{ top: mobile && l.mobileTop ? `${l.mobileTop}vh` : 0, height: `${l.height}vh`, ...(l.fadeBottom ? fade : {}) }}>
+            <img src={l.src} alt="" decoding="async" fetchpriority={i === 0 ? 'high' : 'auto'}
+                className={l.strip ? 'absolute inset-x-0 bottom-0 h-auto w-full' : 'absolute inset-0 h-full w-full'}
+                style={l.strip ? undefined : { objectFit: l.fit ?? 'cover', objectPosition: (mobile && l.mobilePosition) || l.position || '50% 50%' }} />
+        </div>
+    ));
 }
 
 export default function RiftHero({ playHref, cta, tagline }) {
@@ -116,19 +121,22 @@ export default function RiftHero({ playHref, cta, tagline }) {
         <section data-rift className="relative h-[260vh]">
             <div className="sticky top-0 h-screen overflow-hidden">
                 {LANDING_FRAMES && <RiftFrames cfg={LANDING_FRAMES} />}
-                {!LANDING_FRAMES && RIFT_LAYERS.map((l, i) => (
+                {!LANDING_FRAMES && LANDING_RASTER && <RasterLayers layers={LANDING_RASTER} />}
+                {!LANDING_FRAMES && !LANDING_RASTER && RIFT_LAYERS.map((l) => (
                     <div key={l.key} data-rift-layer={l.speed} className="absolute inset-x-0 top-0 will-change-transform" aria-hidden
                         style={{
                             height: l.key === 'far' || l.key === 'mid' ? `${Math.round(100 * (1 + l.speed) + 15)}vh` : '115vh',
                             // the near cliffs fade out at their lower edge instead of ending in a hard line
-                            ...(l.key === 'near' ? { maskImage: 'linear-gradient(to bottom, #000 72%, transparent)', WebkitMaskImage: 'linear-gradient(to bottom, #000 72%, transparent)' } : {}),
+                            ...(l.key === 'near' ? fade : {}),
                         }}>
-                        {LANDING_RASTER ? <RasterLayer index={i} /> : <VectorLayer kind={l.key} />}
+                        <VectorLayer kind={l.key} />
                     </div>
                 ))}
                 {/* Light turns colder as the camera sinks */}
                 <div data-rift-cold aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_80%,#22D3EE55,transparent_60%)] opacity-0" />
                 <div data-rift-title className="relative z-10 flex h-full flex-col items-center justify-center px-4 text-center">
+                    {/* soft scrim so the title stays readable over painted art */}
+                    <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[46vh] w-[min(92vw,760px)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse,rgba(7,8,13,0.62),transparent_70%)]" />
                     <h1 className="font-display text-5xl font-bold text-amber drop-shadow-[0_0_30px_rgba(232,180,90,0.45)] sm:text-8xl">Depthward</h1>
                     <p className="mt-4 max-w-md text-lg text-text/80">{tagline}</p>
                     <Link href={playHref} className="mt-8 inline-flex min-h-11 items-center rounded-lg bg-amber px-10 text-lg font-semibold text-bg no-underline shadow-[0_0_30px_rgba(232,180,90,0.35)]">{cta}</Link>

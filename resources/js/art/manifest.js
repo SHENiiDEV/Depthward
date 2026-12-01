@@ -9,11 +9,17 @@ export function rasterUrl(key, variant) {
     return RASTER_ART.has(key) ? `/art/heroes/${key}/${variant}.webp` : null;
 }
 
-// Landing header layers (back to front: sky, far cliffs, mid cliffs, near cliffs with the squad, fog).
-// Drop layer-0.webp ... layer-4.webp (desktop, 16:9) and optionally layer-0-m.webp ... (mobile, 9:16) into
-// public/art/landing/ and set this to true. Layers 1-4 need transparent backgrounds.
-export const LANDING_RASTER = false;
-export const LANDING_RASTER_MOBILE = false;
+// Landing header layers, back to front. Each slides up at its own speed while the header is pinned.
+// speed: share of the viewport height it travels; height: layer height in vh; fit: object-fit; position: object-position;
+// mobilePosition / mobileTop (vh): framing on narrow screens (keep the squad in frame, below the title);
+// strip: image hugs the bottom edge; fadeBottom: soft lower edge instead of a hard line.
+// Set to null to use the procedural vector layers instead.
+export const LANDING_RASTER = [
+    { src: '/art/landing/sky.webp', speed: 0.3, height: 130, fit: 'cover', position: '50% 0%' },
+    { src: '/art/landing/far-cliffs.webp', speed: 0.6, height: 160, fit: 'fill' },
+    { src: '/art/landing/near-ledge.webp', speed: 1.35, height: 115, fit: 'cover', position: '0% 50%', mobilePosition: '16% 50%', mobileTop: 24, fadeBottom: true },
+    { src: '/art/landing/fog.webp', speed: 1.6, height: 115, strip: true, fadeBottom: true },
+];
 
 // Landing header as a scroll-scrubbed image sequence (frames cut from a 10 s video), used instead of the layers.
 // Example: { count: 120, desktop: '/art/landing/frames/d', mobile: '/art/landing/frames/m', ext: 'webp' }
