@@ -38,13 +38,13 @@ class FloorGenerator
             [$name, $faction] = $biome[$class];
             $name = ($elite ? 'Elite ' : '').$name;
             $units[] = [
-                'name' => $name, 'class' => $class, 'faction' => $faction, 'slot' => $slot,
+                'key' => 'b'.self::biomeIndex($n).'-'.$class, 'name' => $name, 'class' => $class, 'faction' => $faction, 'slot' => $slot,
                 'hp' => (int) min(self::MAX_STAT, round($base['hp'] * $k)), 'atk' => (int) min(self::MAX_STAT, round($base['atk'] * $k)), 'spd' => $base['spd'],
             ];
         }
 
         if (self::isBoss($n)) {
-            $units[1] = [...$units[1], 'name' => 'Boss: '.$biome['guardian'][0], 'class' => 'guardian',
+            $units[1] = [...$units[1], 'key' => 'b'.self::biomeIndex($n).'-boss', 'name' => 'Boss: '.$biome['guardian'][0], 'class' => 'guardian',
                 'hp' => (int) min(self::MAX_STAT, $units[1]['hp'] * 3), 'atk' => (int) min(self::MAX_STAT, round($units[1]['atk'] * 1.5)), 'spd' => 80];
         }
 

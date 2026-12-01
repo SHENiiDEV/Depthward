@@ -1,12 +1,19 @@
-// Raster art overrides. When painted art is ready (AI-generated or from an artist), put the three files in
-// public/art/heroes/<hero key>/ as portrait.webp (square), figure.webp (transparent, 200x260 ratio) and
-// full.webp (200x260 ratio), then list the hero key here. Heroes not listed use the procedural vector art.
-export const RASTER_ART = new Set([
-    // 'varyn',
-]);
+import RASTER from './raster.json';
+import { heroDataUrl } from './heroSvg';
 
-export function rasterUrl(key, variant) {
-    return RASTER_ART.has(key) ? `/art/heroes/${key}/${variant}.webp` : null;
+// Raster art overrides, written by `php artisan art:import <folder>` (see app/Console/Commands/ImportArt.php):
+// public/art/heroes/<key>/ and public/art/enemies/<key>/ each hold portrait.webp, figure.webp and full.webp.
+// Enemy keys are b<biome 0-5>-<class> or b<biome>-boss. Characters without imported art use the vector art.
+const HAS = { heroes: new Set(RASTER.heroes), enemies: new Set(RASTER.enemies) };
+
+export function rasterUrl(key, variant, kind = 'heroes') {
+    return key && HAS[kind].has(key) ? `/art/${kind}/${key}/${variant}.webp` : null;
+}
+
+/** Best available art for a hero or enemy: imported raster, else procedural vector. */
+export function artUrl(unit, variant = 'figure') {
+    const raster = unit.enemy ? rasterUrl(unit.key, variant, 'enemies') : rasterUrl(unit.key, variant, 'heroes');
+    return raster ?? heroDataUrl(unit, variant);
 }
 
 // Landing header layers, back to front. Each slides up at its own speed while the header is pinned.

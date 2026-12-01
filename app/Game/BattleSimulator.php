@@ -38,7 +38,7 @@ class BattleSimulator
         $this->mods = $mods;
         $this->rng = ($seed & 0xFFFFFFFF) ?: 0x9E3779B9;
         $units = [...$this->prepare($attackers, 'a'), ...$this->prepare($defenders, 'd')];
-        $start = array_map(fn ($u) => array_intersect_key($u, array_flip(['id', 'side', 'slot', 'name', 'class', 'faction', 'max'])), $units);
+        $start = array_map(fn ($u) => array_intersect_key($u, array_flip(['id', 'key', 'side', 'slot', 'name', 'class', 'faction', 'max'])), $units);
         $events = [];
         $winner = 'defender';
 
@@ -82,7 +82,7 @@ class BattleSimulator
             $hp = max(1, (int) round($s['hp'] * (1 + $bonus['hp']) * $hpMult));
             $next = 400 + $s['slot'] * 60 + (int) ($this->rand() * 200);
             $out[] = [
-                'id' => $side.$s['slot'], 'side' => $side, 'slot' => $s['slot'], 'name' => $s['name'], 'class' => $s['class'],
+                'id' => $side.$s['slot'], 'key' => $s['key'] ?? null, 'side' => $side, 'slot' => $s['slot'], 'name' => $s['name'], 'class' => $s['class'],
                 'faction' => $s['faction'], 'hp' => $hp, 'max' => $hp, 'atk' => $s['atk'] * (1 + $bonus['atk']) * $atkMult,
                 'spd' => $enemy ? $s['spd'] * ($this->mods['enemy_spd'] ?? 1) : $s['spd'], 'skill' => $s['skill'] ?? 1,
                 'rage' => $this->mods['rage_start'] ?? 0,

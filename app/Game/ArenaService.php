@@ -74,9 +74,10 @@ class ArenaService
         $raw = [];
         foreach ($lineup as $slot => $class) {
             $faction = $style === 'faction' ? $mainFaction : $factions[random_int(0, 3)];
-            $hero = collect(config('heroes.heroes'))->first(fn ($h) => $h[1] === $class && $h[2] === $faction);
+            $heroKey = collect(config('heroes.heroes'))->search(fn ($h) => $h[1] === $class && $h[2] === $faction);
+            $hero = config("heroes.heroes.$heroKey");
             $base = config("heroes.classes.$class");
-            $raw[] = ['name' => $hero[0], 'class' => $class, 'faction' => $faction, 'slot' => $slot, 'hp' => $base['hp'], 'atk' => $base['atk'], 'spd' => $base['spd']];
+            $raw[] = ['key' => $heroKey, 'name' => $hero[0], 'class' => $class, 'faction' => $faction, 'slot' => $slot, 'hp' => $base['hp'], 'atk' => $base['atk'], 'spd' => $base['spd']];
         }
         $k = $targetPower / max(1, Stats::squadPower($raw));
 

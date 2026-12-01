@@ -1,5 +1,5 @@
 import { BIOME, FACTION } from './palette';
-import { heroDataUrl } from './heroSvg';
+import { artUrl } from './manifest';
 
 export const SCENE_W = 360;
 export const SCENE_H = 460;
@@ -20,7 +20,7 @@ export function loadSprites(units, biome = 0) {
     const sprites = {};
     for (const u of units) {
         const img = new Image();
-        img.src = heroDataUrl({ key: u.name, name: u.name, class: u.class, faction: u.faction, enemy: u.side === 'd', biome, boss: isBoss(u) }, 'figure');
+        img.src = artUrl({ key: u.key ?? u.name, name: u.name, class: u.class, faction: u.faction, enemy: u.side === 'd', biome, boss: isBoss(u) }, 'figure');
         sprites[u.id] = img;
     }
     return sprites;

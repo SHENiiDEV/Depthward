@@ -11,7 +11,7 @@ class Stats
         $m = config("heroes.rarity.$rarity.mult") * Economy::heroLevelMultiplier($level) * (1 + config('balance.hero.star_bonus') * $stars);
 
         return [
-            'name' => $name, 'class' => $class, 'faction' => $faction, 'slot' => $slot,
+            'key' => $key, 'name' => $name, 'class' => $class, 'faction' => $faction, 'slot' => $slot,
             'hp' => (int) round($base['hp'] * $m) + ($bonus['hp'] ?? 0), 'atk' => (int) round($base['atk'] * $m) + ($bonus['atk'] ?? 0),
             'spd' => $base['spd'], 'skill' => $skill,
         ];

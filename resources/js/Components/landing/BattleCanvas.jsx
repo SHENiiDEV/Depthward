@@ -11,8 +11,8 @@ export default function BattleCanvas({ still = false }) {
     useEffect(() => {
         const c = ref.current, ctx = c.getContext('2d');
         const make = () => [
-            ...SQUAD.map(([name, cls, faction], slot) => ({ id: `a${slot}`, side: 'a', slot, name, class: cls, faction, max: 100 })),
-            ...FOES.map(([name, cls, faction], slot) => ({ id: `d${slot}`, side: 'd', slot, name, class: cls, faction, max: name.startsWith('Boss') ? 220 : 100 })),
+            ...SQUAD.map(([name, cls, faction], slot) => ({ key: name.toLowerCase(), id: `a${slot}`, side: 'a', slot, name, class: cls, faction, max: 100 })),
+            ...FOES.map(([name, cls, faction], slot) => ({ key: name.startsWith('Boss') ? 'b3-boss' : `b3-${cls}`, id: `d${slot}`, side: 'd', slot, name, class: cls, faction, max: name.startsWith('Boss') ? 220 : 100 })),
         ].map((u) => ({ ...u, hp: u.max, ...scenePos(u), lunge: 0, flash: 0, dead: false, deadFor: 0, cd: 20 + Math.random() * 60, rage: 0 }));
         const sprites = loadSprites(make(), 3);
         let units = make(), ults = [], raf, running = !still, last = performance.now(), pause = 0;

@@ -1,4 +1,4 @@
-import { heroDataUrl } from '../../art/heroSvg';
+import { artUrl } from '../../art/manifest';
 import { BIOME } from '../../art/palette';
 import { CLASS_LABEL } from '../HeroTile';
 
@@ -22,7 +22,7 @@ export default function Bestiary({ layers }) {
                                     <ul className="mt-4 flex snap-x gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-5 sm:overflow-visible">
                                         {layer.creatures.map((c) => (
                                             <li key={c.name} className="group w-28 shrink-0 snap-start text-center sm:w-auto">
-                                                <img src={heroDataUrl({ key: c.name, name: c.name, class: c.class, faction: c.faction, enemy: true, biome: i }, 'full')}
+                                                <img src={artUrl({ key: `b${i}-${c.class}`, name: c.name, class: c.class, faction: c.faction, enemy: true, biome: i }, 'full')}
                                                     alt={`${c.name}, ${CLASS_LABEL[c.class]}`} loading="lazy"
                                                     className="aspect-[200/260] w-full rounded-xl transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-[1.03]" />
                                                 <p className="mt-2 truncate text-sm">{c.name}</p>
