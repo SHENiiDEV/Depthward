@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AbyssController;
 use App\Http\Controllers\ArenaController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\Payments\PaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProgressController;
 use App\Http\Controllers\QuestController;
+use App\Http\Controllers\SeasonController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\SummonController;
 use App\Http\Controllers\TowerController;
@@ -65,6 +67,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/expeditions', [ExpeditionController::class, 'index'])->name('expeditions');
     Route::post('/expeditions/fight', [ExpeditionController::class, 'fight'])->middleware('throttle:30,1');
     Route::post('/quests/{quest}/claim', [QuestController::class, 'claim']);
+    Route::get('/abyss', [AbyssController::class, 'index'])->name('abyss');
+    Route::post('/abyss/rebirth', [AbyssController::class, 'rebirth'])->middleware('throttle:5,1');
+    Route::post('/abyss/upgrade', [AbyssController::class, 'upgrade']);
+    Route::get('/season', [SeasonController::class, 'index'])->name('season');
+    Route::post('/season/{track}/{level}/claim', [SeasonController::class, 'claim'])->whereNumber('level');
     Route::get('/descent', [GameController::class, 'descent'])->name('descent');
     Route::post('/descent/autofarm', [GameController::class, 'autofarm'])->middleware('throttle:20,1');
     Route::post('/descent/fight', [GameController::class, 'fight'])->middleware('throttle:60,1');

@@ -1,12 +1,13 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import BattleReplay from '../Components/BattleReplay';
+import LayerBanner from '../Components/LayerBanner';
 import ModeTabs from '../Components/ModeTabs';
 import { Button } from '../Components/ui';
 import { money } from '../money';
 import GameLayout from '../Layouts/GameLayout';
 
-export default function Descent({ offer, depth, next, floors, squadPower, squadSize, costs }) {
+export default function Descent({ rebirth, layerNow, offer, depth, next, floors, squadPower, squadSize, costs }) {
     const energy = usePage().props.resources.energy;
     const premium = usePage().props.resources.premium;
     const farm = usePage().props.flash.autofarm;
@@ -24,6 +25,12 @@ export default function Descent({ offer, depth, next, floors, squadPower, squadS
             <ModeTabs />
             <h1 className="font-display text-2xl text-amber">Descent</h1>
             <p className="mt-1 text-sm text-muted">Squad power {squadPower} · {squadSize}/5 heroes · <Link href="/squad">Edit</Link></p>
+            <LayerBanner info={layerNow} />
+            {rebirth.available && (
+                <Link href="/abyss" className="mt-3 flex min-h-11 items-center justify-between rounded-xl border border-abyss-1/50 bg-surface p-3 text-sm no-underline">
+                    <span className="text-text">Rebirth is available</span><span className="text-abyss-2">+{rebirth.shards} Abyss Shards →</span>
+                </Link>
+            )}
             {offer && (
                 <div className="mt-4 rounded-xl border border-amber/40 bg-surface p-4 text-sm">
                     <div className="flex items-start justify-between gap-2">
@@ -49,6 +56,7 @@ export default function Descent({ offer, depth, next, floors, squadPower, squadS
                         <div>
                             <p className="font-semibold">Floor {f.floor} {f.boss && <span className="ml-1 text-xs text-danger">BOSS</span>} {f.cleared && <span className="ml-1 text-xs text-abyss-2">✓</span>}</p>
                             <p className="text-xs text-muted">{f.biome} · enemy power {f.power}</p>
+                            {f.modifiers.length > 0 && <p className="text-xs text-amber/80">{f.modifiers.map((m) => m.name).join(' · ')}</p>}
                         </div>
                         {f.floor <= next && <Button className="!min-h-11 !px-5" disabled={busy || !squadSize || energy < costs[f.floor]} onClick={() => fight(f.floor)}>{f.cleared ? 'Farm' : 'Fight'} · ⚡{costs[f.floor]}</Button>}
                     </li>

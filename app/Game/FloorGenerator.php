@@ -30,13 +30,15 @@ class FloorGenerator
     {
         $biome = config('heroes.biomes')[self::biomeIndex($n)];
         $seed = crc32("floor:$n");
-        $k = self::scale($n) * ($n <= 5 ? 0.4 : 0.8); // gentle opening floors
+        $elite = Layer::isElite($n);
+        $k = self::scale($n) * ($n <= 5 ? 0.4 : 0.8) * ($elite ? 1.25 : 1.0); // gentle opening floors
         $classes = ['guardian', 'blade', $seed & 1 ? 'guardian' : 'blade', 'marksman', $seed & 2 ? 'mage' : 'warden'];
 
         $units = [];
         foreach ($classes as $slot => $class) {
             $base = config("heroes.classes.$class");
             [$name, $faction] = $biome[$class];
+            $name = ($elite ? 'Elite ' : '').$name;
             $units[] = [
                 'name' => $name, 'class' => $class, 'faction' => $faction, 'slot' => $slot,
                 'hp' => (int) min(self::MAX_STAT, round($base['hp'] * $k)), 'atk' => (int) min(self::MAX_STAT, round($base['atk'] * $k)), 'spd' => $base['spd'],
@@ -54,6 +56,7 @@ class FloorGenerator
     public static function info(int $n): array
     {
         return ['floor' => $n, 'boss' => self::isBoss($n), 'biome' => config('heroes.biomes')[self::biomeIndex($n)]['name'],
+            'layer' => Layer::index($n) + 1, 'modifiers' => Layer::modifiers($n),
             'power' => Stats::squadPower(self::enemies($n))];
     }
 }

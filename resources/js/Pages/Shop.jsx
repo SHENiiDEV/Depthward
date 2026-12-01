@@ -4,7 +4,7 @@ import { Button } from '../Components/ui';
 import { money } from '../money';
 import GameLayout from '../Layouts/GameLayout';
 
-const GROUPS = [['starter', 'Starter'], ['premium', 'Premium'], ['breakthrough', 'Breakthrough'], ['crystals', 'Crystals']];
+const GROUPS = [['starter', 'Starter'], ['premium', 'Premium'], ['season', 'Season'], ['breakthrough', 'Breakthrough'], ['crystals', 'Crystals']];
 
 export default function Shop({ products, currency, comingSoon, premiumUntil, dailyAvailable, dailyCrystals, emailVerified }) {
     const { company } = usePage().props;
@@ -43,10 +43,10 @@ export default function Shop({ products, currency, comingSoon, premiumUntil, dai
                 </section>
             ))}
 
-            <section className="mt-6">
+            {comingSoon.length > 0 && <section className="mt-6">
                 <h2 className="mb-2 text-sm uppercase tracking-wide text-muted">Coming soon</h2>
-                {comingSoon.map((n) => <div key={n} className="rounded-xl bg-surface p-4 text-muted/60">{n} — arrives with the first season</div>)}
-            </section>
+                {comingSoon.map((n) => <div key={n} className="rounded-xl bg-surface p-4 text-muted/60">{n}</div>)}
+            </section>}
 
             <p className="mt-6 text-xs text-muted">Crystals are a virtual in-game item. They cannot be withdrawn, exchanged for money or transferred to another player. Purchase history is in your <a href="/profile">profile</a>. <a href="/refund" target="_blank" rel="noopener">Refund policy</a>.</p>
 

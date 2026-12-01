@@ -109,6 +109,9 @@ class ArenaService
             $u->forceFill(['arena_rating' => $u->arena_rating + $ratingDelta, 'arena_tokens' => $u->arena_tokens + $tokens])->save();
             ArenaOpponent::where('user_id', $u->id)->where('finished', false)->update(['finished' => true]);
             app(QuestTracker::class)->bump($u, 'arena_fight');
+            if ($win) {
+                app(SeasonService::class)->addPoints($u, config('seasons.points.arena_win'));
+            }
 
             return $log + ['title' => 'Arena: '.$opponent->name, 'lines' => [
                 ($ratingDelta >= 0 ? '+' : '').$ratingDelta.' rating ('.self::league($u->arena_rating)['name'].')',

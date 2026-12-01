@@ -2,6 +2,7 @@
 
 namespace App\Payments;
 
+use App\Game\SeasonService;
 use App\Game\Summon;
 use App\Mail\PaymentReceiptMail;
 use App\Models\Order;
@@ -55,6 +56,9 @@ class OrderFulfiller
             $user->premium_until = $from->copy()->addDays($g['premium_days']);
         }
 
+        if (! empty($g['season_pass'])) {
+            app(SeasonService::class)->activatePass($user);
+        }
         for ($i = 0; $i < ($g['epic_hero'] ?? 0); $i++) {
             app(Summon::class)->grant($user, 'epic');
         }

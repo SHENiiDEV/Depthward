@@ -6,7 +6,7 @@ class Stats
 {
     public static function heroUnit(string $key, int $level, int $stars, int $slot, array $bonus = [], int $skill = 1): array
     {
-        [$name, $class, $faction, $rarity] = config("heroes.heroes.$key");
+        [$name, $class, $faction, $rarity] = HeroCatalog::get($key);
         $base = config("heroes.classes.$class");
         $m = config("heroes.rarity.$rarity.mult") * (1 + 0.10 * ($level - 1)) * (1 + 0.15 * $stars);
 

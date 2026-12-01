@@ -26,7 +26,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function heroes(): HasMany
     {
-        return $this->hasMany(UserHero::class);
+        return $this->hasMany(UserHero::class)->chaperone();
     }
 
     public function orders(): HasMany
@@ -55,6 +55,29 @@ class User extends Authenticatable implements MustVerifyEmail
         $this->forceFill([$mode.'_day' => today(), $mode.'_used' => $used + 1])->save();
     }
 
+    public function canRebirth(): bool
+    {
+        return $this->depth >= config('abyss.min_depth');
+    }
+
+    /** Abyss Shards a rebirth from the current depth would grant. */
+    public function rebirthShards(): int
+    {
+        return $this->canRebirth() ? max(1, intdiv($this->depth, 10) - 5) : 0;
+    }
+
+    /** Level of a permanent Abyss upgrade. */
+    public function abyssLevel(string $key): int
+    {
+        return (int) ($this->abyss_upgrades[$key] ?? 0);
+    }
+
+    /** Effect of a permanent Abyss upgrade (percent as a fraction, or flat points for energy). */
+    public function abyssBonus(string $key): float
+    {
+        return $this->abyssLevel($key) * config("abyss.upgrades.$key.per_level", 0);
+    }
+
     public function isPremium(): bool
     {
         return (bool) $this->premium_until?->isFuture();
@@ -64,7 +87,9 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         $max = config('progression.energy.max');
 
-        return $this->isPremium() ? (int) round($max * config('shop.premium.energy_multiplier')) : $max;
+        $max = $this->isPremium() ? (int) round($max * config('shop.premium.energy_multiplier')) : $max;
+
+        return $max + (int) $this->abyssBonus('energy');
     }
 
     /** @return array{0:int,1:int} current energy and seconds already elapsed toward the next point */
@@ -97,7 +122,7 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         $cfg = config('progression.offline');
         $minutes = min($cfg['cap_hours'] * 60, intdiv(max(0, now()->timestamp - ($this->income_at?->timestamp ?? now()->timestamp)), 60));
-        $gold = $minutes >= $cfg['min_minutes'] ? (int) floor($minutes * $this->depth * $cfg['gold_per_depth_per_min']) : 0;
+        $gold = $minutes >= $cfg['min_minutes'] ? (int) floor($minutes * $this->depth * $cfg['gold_per_depth_per_min'] * (1 + $this->abyssBonus('gold'))) : 0;
 
         return ['minutes' => $minutes, 'gold' => $gold];
     }
@@ -110,6 +135,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'energy_at' => 'datetime',
             'income_at' => 'datetime',
             'premium_until' => 'datetime',
+            'abyss_upgrades' => 'array',
             'arena_day' => 'date',
             'expedition_day' => 'date',
             'daily_claimed_at' => 'datetime',

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Game\HeroCatalog;
 use App\Game\Stats;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -44,12 +45,16 @@ class UserHero extends Model
             $bonus[$item->stat] += $item->value;
         }
 
-        return Stats::heroUnit($this->hero_key, $this->level, $this->stars, $this->slot ?? 0, $bonus, $this->skill_level);
+        $unit = Stats::heroUnit($this->hero_key, $this->level, $this->stars, $this->slot ?? 0, $bonus, $this->skill_level);
+        $unit['hp'] = (int) round($unit['hp'] * (1 + $this->user->abyssBonus('hp')));
+        $unit['atk'] = (int) round($unit['atk'] * (1 + $this->user->abyssBonus('atk')));
+
+        return $unit;
     }
 
     public function toArray(): array
     {
-        [$name, $class, $faction, $rarity] = config("heroes.heroes.{$this->hero_key}");
+        [$name, $class, $faction, $rarity] = HeroCatalog::get($this->hero_key);
         $u = $this->toUnit();
 
         return [

@@ -10,6 +10,7 @@ return [
             'grants' => ['epic_hero' => 1, 'crystals' => 500, 'scrolls' => 10]],
         'premium_30' => ['name' => 'Premium (30 days)', 'group' => 'premium', 'price' => 499,
             'grants' => ['premium_days' => 30]],
+        'season_pass' => ['name' => 'Season Pass', 'group' => 'season', 'price' => 999, 'grants' => ['season_pass' => true]],
         'breakthrough_s' => ['name' => 'Breakthrough Pack', 'group' => 'breakthrough', 'price' => 299,
             'grants' => ['gold' => 5000, 'scrolls' => 5, 'runes' => 3]],
         'breakthrough_l' => ['name' => 'Breakthrough Pack XL', 'group' => 'breakthrough', 'price' => 499,
@@ -22,8 +23,7 @@ return [
         'crystals_6' => ['name' => 'Vault of Crystals', 'group' => 'crystals', 'price' => 4999, 'grants' => ['crystals' => 4000]],
     ],
 
-    // Not sold until the seasons stage delivers its rewards.
-    'coming_soon' => ['Season Pass'],
+    'coming_soon' => [],
 
     'premium' => ['energy_multiplier' => 1.5, 'daily_crystals' => 50, 'autofarm_max_fights' => 10],
     'offer' => ['defeats_streak' => 3, 'cooldown_hours' => 24],

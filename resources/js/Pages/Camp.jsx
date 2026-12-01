@@ -49,6 +49,10 @@ export default function Camp({ depth, offline, quests, squadPower, squadSize }) 
                     <Link href="/email/resend" method="post" as="button" className="text-amber underline">Resend</Link>
                 </p>
             )}
+            <div className="mt-4 grid grid-cols-2 gap-3">
+                <Link href="/abyss" className="flex min-h-11 items-center justify-center rounded-lg bg-surface text-sm no-underline">The Abyss</Link>
+                <Link href="/season" className="flex min-h-11 items-center justify-center rounded-lg bg-surface text-sm no-underline">Season</Link>
+            </div>
             <div className="mt-6 flex gap-3">
                 <Link href="/profile" className="inline-flex min-h-11 items-center rounded-lg border border-surface-2 px-6 no-underline">Profile</Link>
                 <Button variant="ghost" onClick={() => router.post('/logout')}>Log out</Button>

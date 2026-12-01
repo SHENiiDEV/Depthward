@@ -62,7 +62,7 @@ class Summon
     {
         $keys = array_keys(array_filter(config('heroes.heroes'), fn ($h) => $h[3] === $rarity));
         $key = $keys[random_int(0, count($keys) - 1)];
-        [$name, $class, $faction] = config("heroes.heroes.$key");
+        [$name, $class, $faction] = HeroCatalog::get($key);
         $hero = $u->heroes()->where('hero_key', $key)->first();
         $new = ! $hero;
         $gold = 0;

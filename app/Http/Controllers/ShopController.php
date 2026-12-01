@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Order;
+use App\Game\SeasonService;
 use App\Payments\PaymentGateway;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -13,10 +13,19 @@ class ShopController extends Controller
     public static function describe(array $grants): array
     {
         $out = [];
-        if (! empty($grants['epic_hero'])) { $out[] = 'An epic hero'; }
-        if (! empty($grants['premium_days'])) { $out[] = "{$grants['premium_days']} days of Premium: auto-farm, battle skip, +50% energy, daily crystals"; }
+        if (! empty($grants['epic_hero'])) {
+            $out[] = 'An epic hero';
+        }
+        if (! empty($grants['season_pass'])) {
+            $out[] = '50 reward levels, the season hero at level 30 (free track: level 50), scrolls and crystals';
+        }
+        if (! empty($grants['premium_days'])) {
+            $out[] = "{$grants['premium_days']} days of Premium: auto-farm, battle skip, +50% energy, daily crystals";
+        }
         foreach (['crystals' => 'crystals', 'scrolls' => 'summon scrolls', 'runes' => 'runes', 'gold' => 'gold'] as $k => $label) {
-            if (! empty($grants[$k])) { $out[] = number_format($grants[$k]).' '.$label; }
+            if (! empty($grants[$k])) {
+                $out[] = number_format($grants[$k]).' '.$label;
+            }
         }
 
         return $out;
@@ -27,10 +36,16 @@ class ShopController extends Controller
         $user = $request->user();
         $starterOwned = $user->orders()->where('product', 'starter')->where('status', 'paid')->exists();
 
+        $passActive = app(SeasonService::class)->progress($user)->premium;
+
         $products = collect(config('shop.products'))->map(fn ($p, $key) => [
             'key' => $key, 'name' => $p['name'], 'group' => $p['group'], 'price' => $p['price'],
             'contents' => self::describe($p['grants']),
-            'disabled' => ($p['once'] ?? false) && $starterOwned ? 'Already purchased' : null,
+            'disabled' => match (true) {
+                ($p['once'] ?? false) && $starterOwned => 'Already purchased',
+                ! empty($p['grants']['season_pass']) && $passActive => 'Active this season',
+                default => null,
+            },
         ])->values();
 
         return Inertia::render('Shop', [
@@ -51,6 +66,9 @@ class ShopController extends Controller
 
         if (! $user->hasVerifiedEmail()) {
             throw ValidationException::withMessages(['product' => 'Please confirm your email before your first purchase.']);
+        }
+        if (! empty($product['grants']['season_pass']) && app(SeasonService::class)->progress($user)->premium) {
+            throw ValidationException::withMessages(['product' => 'The Season Pass is already active for this season.']);
         }
         if (($product['once'] ?? false) && $user->orders()->where('product', $key)->where('status', 'paid')->exists()) {
             throw ValidationException::withMessages(['product' => 'This pack can be bought once per account.']);

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Game\BattleSimulator;
 use App\Game\FightService;
+use App\Game\SeasonService;
 use App\Game\Stats;
 use App\Game\Tower;
 use Illuminate\Http\RedirectResponse;
@@ -47,6 +48,7 @@ class TowerController extends Controller
                 $user->increment('runes', $reward['runes']);
                 $user->increment('crystals', $reward['crystals']);
                 $user->forceFill(['tower_floor' => $floor])->save();
+                app(SeasonService::class)->addPoints($user, config('seasons.points.tower_floor'));
                 $lines = ["+{$reward['runes']} runes", ...($reward['crystals'] ? ["+{$reward['crystals']} crystals"] : [])];
             }
 

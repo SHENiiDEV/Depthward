@@ -53,6 +53,7 @@ class QuestTracker
             $row->update(['claimed' => true]);
             $user->increment('crystals', $cfg['crystals'] ?? 0);
             $user->increment('gold', $cfg['gold'] ?? 0);
+            app(SeasonService::class)->addPoints($user, config('seasons.points.quest'));
         });
     }
 }

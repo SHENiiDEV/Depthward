@@ -84,12 +84,13 @@ class ExpeditionController extends Controller
         foreach (['gold' => 'gold', 'crystals' => 'crystals', 'scrolls' => 'scrolls', 'runes' => 'runes'] as $field => $label) {
             $amount = isset($day["{$field}_per_depth"]) ? $day["{$field}_per_depth"] * $user->depth : ($day[$field] ?? 0);
             if ($amount > 0) {
+                $amount = (int) round($amount * ($field === 'gold' ? 1 + $user->abyssBonus('gold') : 1));
                 $user->increment($field, $amount);
                 $lines[] = "+$amount $label";
             }
         }
         if (isset($day['exp_per_depth'])) {
-            $exp = $day['exp_per_depth'] * $user->depth;
+            $exp = (int) round($day['exp_per_depth'] * $user->depth * (1 + $user->abyssBonus('exp')));
             $user->heroes()->whereNotNull('slot')->increment('exp', $exp);
             $lines[] = "+$exp exp per squad hero";
         }

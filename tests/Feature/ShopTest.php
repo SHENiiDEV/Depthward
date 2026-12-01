@@ -5,8 +5,10 @@ namespace Tests\Feature;
 use App\Mail\PaymentReceiptMail;
 use App\Models\Order;
 use App\Models\User;
+use App\Payments\PaymentGateway;
 use App\Payments\TestGateway;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
@@ -18,7 +20,7 @@ class ShopTest extends TestCase
     {
         parent::setUp();
         config(['payment.driver' => 'test']);
-        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
+        $this->withoutMiddleware(ThrottleRequests::class);
     }
 
     private function player(array $attrs = []): User
@@ -192,10 +194,10 @@ class ShopTest extends TestCase
         $this->actingAs($u)->post('/profile', ['country' => 'RU'] + $payload)->assertSessionHasErrors('country');
     }
 
-    public function test_shop_pages_render_and_season_pass_is_not_sold(): void
+    public function test_shop_pages_render_and_the_season_pass_is_for_sale(): void
     {
         $u = $this->player();
-        $this->actingAs($u)->get('/shop')->assertOk()->assertInertia(fn ($p) => $p->has('products', 10)->where('comingSoon.0', 'Season Pass'));
+        $this->actingAs($u)->get('/shop')->assertOk()->assertInertia(fn ($p) => $p->has('products', 11)->has('comingSoon', 0));
         $this->assertCount(6, collect(config('shop.products'))->where('group', 'crystals'));
     }
 
@@ -203,7 +205,7 @@ class ShopTest extends TestCase
     {
         $u = $this->player();
         $o = $this->pendingOrder($u, 'crystals_1');
-        $gw = app(\App\Payments\PaymentGateway::class);
+        $gw = app(PaymentGateway::class);
         $this->assertFalse($gw->refund($o));
         $o->update(['status' => 'paid']);
         $this->assertTrue($gw->refund($o));
