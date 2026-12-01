@@ -6,6 +6,7 @@ import ModeTabs from '../Components/ModeTabs';
 import { Button } from '../Components/ui';
 import { money } from '../money';
 import GameLayout from '../Layouts/GameLayout';
+import DepthScene from '../Components/DepthScene';
 
 export default function Descent({ rebirth, layerNow, offer, depth, next, floors, squadPower, squadSize, costs }) {
     const energy = usePage().props.resources.energy;
@@ -23,6 +24,13 @@ export default function Descent({ rebirth, layerNow, offer, depth, next, floors,
         <GameLayout>
             <Head title="Descent" />
             <ModeTabs />
+            <div className="relative mb-4 h-36 overflow-hidden rounded-2xl">
+                <DepthScene depth={depth} className="absolute inset-0" />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-bg/90 to-transparent p-3">
+                    <p className="text-xs uppercase tracking-widest text-muted">Depth</p>
+                    <p className="font-display text-4xl leading-none">{depth}</p>
+                </div>
+            </div>
             <h1 className="font-display text-2xl text-amber">Descent</h1>
             <p className="mt-1 text-sm text-muted">Squad power {squadPower} · {squadSize}/5 heroes · <Link href="/squad">Edit</Link></p>
             <LayerBanner info={layerNow} />

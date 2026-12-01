@@ -3,6 +3,7 @@ import { useState } from 'react';
 import HeroTile, { CLASS_LABEL } from '../Components/HeroTile';
 import { Button } from '../Components/ui';
 import GameLayout from '../Layouts/GameLayout';
+import HeroArt from '../Components/HeroArt';
 
 const SLOTS = ['weapon', 'armor', 'helm', 'ring'];
 const post = (url, data = {}) => router.post(url, data, { preserveScroll: true, preserveState: true });
@@ -17,6 +18,7 @@ function HeroPanel({ hero, inventory, res, onClose }) {
                     <h2 className="font-display text-2xl text-amber">{hero.name}</h2>
                     <button onClick={onClose} aria-label="Close" className="min-h-11 min-w-11 text-xl">✕</button>
                 </div>
+                <HeroArt hero={hero} variant="full" alt={`${hero.name}, ${hero.class}`} className={`mx-auto mb-3 aspect-[200/260] w-full max-w-[240px] rounded-xl ${hero.rarity === 'legendary' ? 'legendary-frame' : ''}`} />
                 <p className="text-sm text-muted">Lv {hero.level} · {'★'.repeat(hero.stars) || 'no stars'} · HP {hero.hp} · ATK {hero.atk} · Power {hero.power}</p>
 
                 <section className="mt-4">

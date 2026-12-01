@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Game\BattleSimulator;
 use App\Game\FightService;
+use App\Game\FloorGenerator;
 use App\Game\SeasonService;
 use App\Game\Stats;
 use App\Game\Tower;
@@ -52,7 +53,7 @@ class TowerController extends Controller
                 $lines = ["+{$reward['runes']} runes", ...($reward['crystals'] ? ["+{$reward['crystals']} crystals"] : [])];
             }
 
-            return $log + ['title' => "Tower floor $floor", 'lines' => $lines];
+            return $log + ['biome' => FloorGenerator::biomeIndex(max(1, $floor * 2)), 'title' => "Tower floor $floor", 'lines' => $lines];
         });
 
         return back()->with('battle', $log);

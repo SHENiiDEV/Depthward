@@ -29,13 +29,14 @@ const copy = {
     ],
 };
 
+// Same heroes as config/heroes.php, so the landing shows real game art.
 const heroes = [
-    { name: 'Varyn', cls: 'Guardian', faction: 'Order', rarity: 'Rare' },
-    { name: 'Kaelith', cls: 'Blade', faction: 'Exiles', rarity: 'Epic' },
-    { name: 'Orsa', cls: 'Marksman', faction: 'Ashen', rarity: 'Common' },
-    { name: 'Mirel', cls: 'Mage', faction: 'Deepborn', rarity: 'Legendary' },
-    { name: 'Thane', cls: 'Warden', faction: 'Order', rarity: 'Epic' },
-    { name: 'Ysolt', cls: 'Mage', faction: 'Ashen', rarity: 'Rare' },
+    { key: 'varyn', name: 'Varyn', cls: 'Guardian', class: 'guardian', faction: 'order', factionLabel: 'Order', rarity: 'Rare' },
+    { key: 'kaelith', name: 'Kaelith', cls: 'Blade', class: 'blade', faction: 'exiles', factionLabel: 'Exiles', rarity: 'Epic' },
+    { key: 'vael', name: 'Vael', cls: 'Marksman', class: 'marksman', faction: 'deepborn', factionLabel: 'Deepborn', rarity: 'Epic' },
+    { key: 'mirel', name: 'Mirel', cls: 'Mage', class: 'mage', faction: 'deepborn', factionLabel: 'Deepborn', rarity: 'Legendary' },
+    { key: 'thane', name: 'Thane', cls: 'Warden', class: 'warden', faction: 'order', factionLabel: 'Order', rarity: 'Rare' },
+    { key: 'embris', name: 'Embris', cls: 'Warden', class: 'warden', faction: 'ashen', factionLabel: 'Ashen', rarity: 'Legendary' },
 ];
 
 export default function Landing() {
@@ -117,7 +118,6 @@ export default function Landing() {
                     <div className="flex snap-x gap-5 overflow-x-auto px-6 pb-6 md:justify-center">
                         {heroes.map((h) => <HeroCard key={h.name} hero={h} still={still || mobile} />)}
                     </div>
-                    <p className="mt-2 text-center text-xs text-muted">Placeholder cards — final hero art comes later.</p>
                 </section>
 
                 <section className="mx-auto max-w-3xl px-4 py-20">

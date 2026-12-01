@@ -1,52 +1,58 @@
 import { useEffect, useRef } from 'react';
+import { SCENE_H, SCENE_W, drawBackground, drawUltimates, drawUnit, lightOf, loadSprites, scenePos } from '../../art/battleScene';
 
-// Looped, muted auto-battle demo (5 v 5 on a 2x3 grid), starts when visible.
-// Placeholder until a real recorded battle log from the server exists (stage 3).
-const COLORS = ['#E8B45A', '#6C4BFF', '#22D3EE', '#E5484D', '#ECE9E1'];
+// Looped, muted auto-battle demo on the real battle scene, starts when visible.
+// The fight itself is a client-side loop for show only; real fights are computed on the server.
+const SQUAD = [['Varyn', 'guardian', 'order'], ['Kaelith', 'blade', 'exiles'], ['Moru', 'guardian', 'deepborn'], ['Vael', 'marksman', 'deepborn'], ['Mirel', 'mage', 'deepborn']];
+const FOES = [['Slag Golem', 'guardian', 'ashen'], ['Boss: Slag Golem', 'guardian', 'ashen'], ['Forge Wraith', 'blade', 'ashen'], ['Ember Sniper', 'marksman', 'ashen'], ['Fire Spirit', 'mage', 'ashen']];
 
 export default function BattleCanvas({ still = false }) {
     const ref = useRef(null);
     useEffect(() => {
         const c = ref.current, ctx = c.getContext('2d');
-        const W = (c.width = 640), H = (c.height = 360);
-        const mk = (side) => Array.from({ length: 5 }, (_, i) => ({
-            side, hp: 1, x: side === 0 ? 120 + (i % 2) * 70 : W - 120 - (i % 2) * 70,
-            y: 70 + Math.floor(i / 2) * 85 + (i % 2) * 14, c: COLORS[i], dash: 0, cd: Math.random() * 60,
-        }));
-        let units = [...mk(0), ...mk(1)], t = 0, raf, running = !still, hits = [];
-        const reset = () => { units = [...mk(0), ...mk(1)]; hits = []; };
-        const draw = () => {
-            ctx.fillStyle = '#07080D'; ctx.fillRect(0, 0, W, H);
-            const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#12141C'); g.addColorStop(1, '#07080D');
-            ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-            for (const u of units) {
-                if (u.hp <= 0) continue;
-                const bob = Math.sin(t / 15 + u.y) * 2, dx = (u.side === 0 ? 1 : -1) * Math.sin(Math.min(u.dash, 1) * Math.PI) * 60;
-                ctx.shadowColor = u.c; ctx.shadowBlur = 18; ctx.fillStyle = u.c;
-                ctx.beginPath(); ctx.arc(u.x + dx, u.y + bob, 17, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
-                ctx.fillStyle = '#1B1E2A'; ctx.fillRect(u.x - 18, u.y - 30, 36, 4);
-                ctx.fillStyle = '#E5484D'; ctx.fillRect(u.x - 18, u.y - 30, 36 * u.hp, 4);
-            }
-            for (const h of hits) { ctx.strokeStyle = `rgba(232,180,90,${h.a})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(h.x, h.y, 30 * (1 - h.a) + 8, 0, 7); ctx.stroke(); }
-        };
+        const make = () => [
+            ...SQUAD.map(([name, cls, faction], slot) => ({ id: `a${slot}`, side: 'a', slot, name, class: cls, faction, max: 100 })),
+            ...FOES.map(([name, cls, faction], slot) => ({ id: `d${slot}`, side: 'd', slot, name, class: cls, faction, max: name.startsWith('Boss') ? 220 : 100 })),
+        ].map((u) => ({ ...u, hp: u.max, ...scenePos(u), lunge: 0, flash: 0, dead: false, deadFor: 0, cd: 20 + Math.random() * 60, rage: 0 }));
+        const sprites = loadSprites(make(), 3);
+        let units = make(), ults = [], raf, running = !still, last = performance.now(), pause = 0;
+
         const step = () => {
-            t++;
             for (const u of units) {
-                if (u.hp <= 0) continue;
-                u.dash = Math.max(0, u.dash - 0.06);
-                if (--u.cd <= 0) {
-                    const foes = units.filter((f) => f.side !== u.side && f.hp > 0);
-                    const f = foes[Math.floor(Math.random() * foes.length)];
-                    if (f) { u.dash = 1; u.cd = 50 + Math.random() * 40; f.hp -= 0.18; hits.push({ x: f.x, y: f.y, a: 1 }); }
-                }
+                if (u.dead || --u.cd > 0) continue;
+                const foes = units.filter((f) => f.side !== u.side && !f.dead);
+                const front = foes.filter((f) => f.slot < 3);
+                const pool = (u.class === 'guardian' || u.class === 'blade') && front.length ? front : foes;
+                const f = pool[Math.floor(Math.random() * pool.length)];
+                if (!f) continue;
+                u.rage += 25;
+                const ult = u.rage >= 100;
+                if (ult) { u.rage = 0; ults.push({ id: u.id, x: u.x, y: u.y, color: lightOf(u, 3), life: 1 }); }
+                u.lunge = 1; u.cd = 45 + Math.random() * 35; f.flash = 1;
+                f.hp -= (ult ? 34 : 14) * (u.side === 'a' ? 1.15 : 1);
+                if (f.hp <= 0) { f.hp = 0; f.dead = true; }
             }
-            hits = hits.map((h) => ({ ...h, a: h.a - 0.06 })).filter((h) => h.a > 0);
-            if (!units.some((u) => u.side === 0 && u.hp > 0) || !units.some((u) => u.side === 1 && u.hp > 0)) reset();
         };
-        const loop = () => { if (running) step(); draw(); raf = requestAnimationFrame(loop); };
+        const loop = (now) => {
+            const dt = Math.min(100, now - last); last = now;
+            if (running) {
+                if (pause > 0) { pause -= dt; if (pause <= 0) { units = make(); ults = []; } } else { step(); }
+                if (pause <= 0 && (!units.some((u) => u.side === 'a' && !u.dead) || !units.some((u) => u.side === 'd' && !u.dead))) pause = 1600;
+            }
+            drawBackground(ctx, 3, now, still);
+            for (const u of [...units].sort((a, b) => a.y - b.y)) {
+                drawUnit(ctx, u, sprites[u.id], now, still);
+                u.lunge = Math.max(0, u.lunge - 0.05 * dt / 16); u.flash = Math.max(0, u.flash - 0.08 * dt / 16);
+                if (u.dead) u.deadFor += dt;
+            }
+            drawUltimates(ctx, ults, still);
+            ults = ults.map((r) => ({ ...r, life: r.life - 0.03 * dt / 16 })).filter((r) => r.life > 0);
+            raf = requestAnimationFrame(loop);
+        };
         const io = new IntersectionObserver(([e]) => { running = e.isIntersecting && !still; }, { threshold: 0.3 });
-        io.observe(c); loop();
+        io.observe(c);
+        raf = requestAnimationFrame(loop);
         return () => { cancelAnimationFrame(raf); io.disconnect(); };
     }, [still]);
-    return <canvas ref={ref} role="img" aria-label="Looped auto-battle preview" className="aspect-video w-full rounded-xl border border-surface-2" />;
+    return <canvas ref={ref} width={SCENE_W} height={SCENE_H} role="img" aria-label="Looped auto-battle preview" className="mx-auto block w-full max-w-[360px] rounded-xl border border-surface-2" />;
 }

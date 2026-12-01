@@ -1,0 +1,137 @@
+import { BIOME, FACTION, RARITY_LIGHT } from './palette';
+
+// Procedural vector art for heroes and enemies, in one style. Raster art (AI or artist) can replace it per hero:
+// see manifest.js. Variants: "portrait" (card), "figure" (battle, transparent), "full" (hero screen illustration).
+
+const DARK = '#0a0c13';
+
+function hash(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+}
+
+function rng(seed) {
+    let s = seed || 1;
+    return () => {
+        s ^= s << 13; s ^= s >>> 17; s ^= s << 5;
+        return ((s >>> 0) % 10000) / 10000;
+    };
+}
+
+const EMBLEM = {
+    order: (x, y, c) => `<circle cx="${x}" cy="${y}" r="5" fill="${c}"/>${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<rect x="${x - 0.8}" y="${y - 12}" width="1.6" height="5" fill="${c}" transform="rotate(${a} ${x} ${y})"/>`).join('')}`,
+    exiles: (x, y, c) => `<path d="M${x - 8} ${y} A8 8 0 1 1 ${x + 4} ${y + 7}" fill="none" stroke="${c}" stroke-width="2.4"/><path d="M${x - 2} ${y - 10} L${x + 3} ${y + 10}" stroke="${c}" stroke-width="2"/>`,
+    deepborn: (x, y, c) => `<ellipse cx="${x}" cy="${y}" rx="9" ry="5" fill="none" stroke="${c}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="2.6" fill="${c}"/>`,
+    ashen: (x, y, c) => `<path d="M${x} ${y - 11} C${x + 9} ${y - 2} ${x + 6} ${y + 8} ${x} ${y + 9} C${x - 6} ${y + 8} ${x - 9} ${y - 2} ${x} ${y - 11} Z M${x} ${y - 2} C${x + 3} ${y + 2} ${x + 2} ${y + 6} ${x} ${y + 6} C${x - 2} ${y + 6} ${x - 3} ${y + 2} ${x} ${y - 2} Z" fill="${c}" fill-rule="evenodd"/>`,
+};
+
+function helm(cls, r, rim, eye, boss) {
+    const crest = 8 + r() * 10;
+    const parts = {
+        guardian: `<path d="M84 100 Q84 76 100 74 Q116 76 116 100 L113 108 L87 108 Z"/><path d="M98 74 Q100 ${74 - crest} 104 ${70 - crest} Q104 74 102 76 Z"/><rect x="86" y="94" width="28" height="4" fill="${DARK}" stroke="none"/>`,
+        blade: `<path d="M86 104 Q84 80 100 78 Q116 80 114 104 L106 110 L94 110 Z"/><path d="M88 86 L${76 - r() * 6} ${70 - crest / 2} L92 82 Z"/><path d="M112 86 L${124 + r() * 6} ${70 - crest / 2} L108 82 Z"/>`,
+        marksman: `<path d="M82 108 Q80 82 100 ${68 - crest / 3} Q120 82 118 108 Q110 100 100 100 Q90 100 82 108 Z"/>`,
+        mage: `<path d="M84 108 Q84 90 92 84 L100 ${50 - crest} L108 84 Q116 90 116 108 Q100 100 84 108 Z"/>`,
+        warden: `<path d="M86 104 Q86 80 100 79 Q114 80 114 104 L108 110 L92 110 Z"/><path d="M84 88 L116 88 L114 84 L86 84 Z"/>`,
+    };
+    const crown = boss ? `<path d="M82 80 L86 60 L92 76 L100 54 L108 76 L114 60 L118 80 Z"/>` : '';
+    const eyes = `<rect x="91" y="95" width="6" height="2.6" rx="1" fill="${eye}" stroke="none"/><rect x="103" y="95" width="6" height="2.6" rx="1" fill="${eye}" stroke="none"/>`;
+    return `<g fill="${DARK}" stroke="${rim}" stroke-width="2" filter="url(#rim)">${parts[cls] ?? parts.blade}${crown}</g><g filter="url(#glow)">${eyes}</g>`;
+}
+
+function weapon(cls, rim, glow, accent, faction, r) {
+    switch (cls) {
+        case 'guardian':
+            return `<g fill="${DARK}" stroke="${rim}" stroke-width="2.2" filter="url(#rim)">
+                <path d="M46 132 L94 132 L94 170 Q94 200 70 214 Q46 200 46 170 Z"/>
+                <path d="M134 150 L140 150 L141 212 L133 212 Z"/><rect x="128" y="146" width="18" height="5"/></g>
+                <g filter="url(#glow)">${EMBLEM[faction]?.(70, 166, glow) ?? ''}</g>`;
+        case 'blade': {
+            const tip = 52 - r() * 14;
+            return `<g fill="${DARK}" stroke="${rim}" stroke-width="2" filter="url(#rim)">
+                <path d="M136 170 L${170 + r() * 6} ${tip} L${176 + r() * 6} ${tip + 4} L142 172 Z"/><path d="M128 162 L150 176 L146 180 L124 166 Z"/>
+                <path d="M64 170 L44 214 L49 216 L69 172 Z"/></g>
+                <path d="M138 168 L${172} ${tip + 2}" stroke="${accent}" stroke-width="1" opacity="0.8" filter="url(#glow)"/>`;
+        }
+        case 'marksman':
+            return `<g fill="none" stroke="${rim}" stroke-width="3" filter="url(#rim)"><path d="M60 104 Q18 162 60 222"/></g>
+                <path d="M60 104 L60 222" stroke="${accent}" stroke-width="1" opacity="0.7"/>
+                <path d="M60 163 L132 150" stroke="${rim}" stroke-width="2"/><path d="M132 150 L124 145 L125 154 Z" fill="${glow}" filter="url(#glow)"/>
+                <g fill="${DARK}" stroke="${rim}" stroke-width="1.6"><path d="M124 124 L134 120 L142 170 L132 172 Z"/></g>`;
+        case 'mage':
+            return `<g fill="${DARK}" stroke="${rim}" stroke-width="2" filter="url(#rim)"><path d="M140 72 L145 72 L147 246 L141 246 Z"/></g>
+                <g filter="url(#glow)"><circle cx="142" cy="62" r="11" fill="${glow}"/><circle cx="142" cy="62" r="5" fill="${accent}"/>
+                ${[0, 1, 2].map((i) => `<circle cx="${60 + r() * 20}" cy="${90 + i * 34 + r() * 10}" r="${1.6 + r() * 1.8}" fill="${glow}" opacity="${0.5 + r() * 0.5}"/>`).join('')}</g>`;
+        case 'warden':
+            return `<ellipse cx="100" cy="90" rx="30" ry="9" fill="none" stroke="${glow}" stroke-width="2" opacity="0.8" filter="url(#glow)"/>
+                <g fill="${DARK}" stroke="${rim}" stroke-width="2" filter="url(#rim)"><path d="M55 96 L60 96 L61 246 L55 246 Z"/><path d="M50 98 L66 98 L64 122 L52 122 Z"/></g>
+                <g filter="url(#glow)"><rect x="54" y="103" width="8" height="15" rx="2" fill="${glow}"/><rect x="56" y="106" width="4" height="9" fill="${accent}"/></g>`;
+        default:
+            return '';
+    }
+}
+
+/**
+ * @param {{key: string, class: string, faction?: string, rarity?: string, enemy?: boolean, biome?: number, boss?: boolean}} unit
+ * @param {'portrait'|'figure'|'full'} variant
+ */
+export function heroSvg(unit, variant = 'figure') {
+    const r = rng(hash(`${unit.key ?? unit.name}|${unit.class}`));
+    const enemy = !!unit.enemy;
+    const biome = BIOME[(unit.biome ?? 0) % BIOME.length];
+    const f = FACTION[unit.faction] ?? FACTION.order;
+    const rim = enemy ? biome.rim : f.rim;
+    const glow = enemy ? biome.glow : f.glow;
+    const accent = enemy ? '#ffe2d6' : f.accent;
+    const cloth = enemy ? '#1a1414' : f.cloth;
+    const eye = enemy ? '#ff3b3b' : f.accent;
+    const back = enemy ? glow : (RARITY_LIGHT[unit.rarity] ?? glow);
+
+    const hem = Array.from({ length: 7 }, (_, i) => `L${134 - i * 11.3} ${244 + (enemy ? r() * 12 : r() * 5)}`).join(' ');
+    const body = `
+        <path d="M80 118 Q58 190 64 246 ${hem} L136 246 Q142 190 120 118 Z" fill="${cloth}" stroke="${rim}" stroke-width="1.4" opacity="0.95"/>
+        <g fill="${DARK}" stroke="${rim}" stroke-width="2" filter="url(#rim)">
+            <path d="M84 246 L88 186 L100 182 L112 186 L116 246 L106 246 L100 204 L94 246 Z"/>
+            <path d="M77 122 Q100 108 123 122 L127 188 Q100 198 73 188 Z"/>
+            <path d="M70 126 L58 172 L67 175 L81 134 Z"/><path d="M130 126 L142 170 L133 173 L119 134 Z"/>
+            <ellipse cx="74" cy="124" rx="${13 + r() * 4}" ry="9"/><ellipse cx="126" cy="124" rx="${13 + r() * 4}" ry="9"/>
+        </g>
+        ${enemy ? '' : `<g filter="url(#glow)" opacity="0.9">${EMBLEM[unit.faction]?.(100, 148, glow) ?? ''}</g>`}`;
+
+    const figure = `<g ${unit.boss ? 'transform="translate(100 246) scale(1.12) translate(-100 -246)"' : ''}>
+        <ellipse cx="100" cy="248" rx="46" ry="7" fill="#000" opacity="0.55"/>
+        ${body}${helm(unit.class, r, rim, eye, unit.boss)}${weapon(unit.class, rim, glow, accent, unit.faction, r)}</g>`;
+
+    const defs = `<defs>
+        <radialGradient id="back" cx="50%" cy="42%" r="55%"><stop offset="0" stop-color="${back}" stop-opacity="0.75"/><stop offset="0.45" stop-color="${back}" stop-opacity="0.22"/><stop offset="1" stop-color="${back}" stop-opacity="0"/></radialGradient>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${enemy ? biome.sky[0] : cloth}"/><stop offset="1" stop-color="#07080D"/></linearGradient>
+        <filter id="rim" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceAlpha" stdDeviation="0" result="a"/><feDropShadow dx="0" dy="0" stdDeviation="2.2" flood-color="${rim}" flood-opacity="0.85"/></filter>
+        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>`;
+
+    const backlight = `<ellipse cx="100" cy="128" rx="${variant === 'figure' ? 84 : 110}" ry="${variant === 'figure' ? 104 : 140}" fill="url(#back)"/>`;
+    const motes = variant === 'full' ? Array.from({ length: 18 }, () => `<circle cx="${r() * 200}" cy="${r() * 260}" r="${0.6 + r() * 1.6}" fill="${glow}" opacity="${0.2 + r() * 0.6}"/>`).join('') : '';
+
+    if (variant === 'portrait') {
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="52 52 96 96">${defs}<rect x="0" y="0" width="200" height="260" fill="url(#sky)"/>${backlight}${figure}</svg>`;
+    }
+    if (variant === 'full') {
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260">${defs}<rect width="200" height="260" fill="url(#sky)"/>${backlight}${motes}${figure}</svg>`;
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260">${defs}${backlight}${figure}</svg>`;
+}
+
+const cache = new Map();
+
+/** Data URL for an <img> or a canvas Image. */
+export function heroDataUrl(unit, variant = 'figure') {
+    const k = `${unit.key ?? unit.name}|${unit.class}|${unit.faction}|${unit.rarity}|${unit.enemy ? 'e' : 'h'}|${unit.biome ?? 0}|${unit.boss ? 'b' : ''}|${variant}`;
+    if (!cache.has(k)) {
+        cache.set(k, `data:image/svg+xml;charset=utf-8,${encodeURIComponent(heroSvg(unit, variant))}`);
+    }
+    return cache.get(k);
+}

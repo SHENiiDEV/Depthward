@@ -3,10 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from './landing/hooks';
 import { Button } from './ui';
 import { sfx } from '../sound';
+import { SCENE_H, SCENE_W, drawBackground, drawUltimates, drawUnit, lightOf, loadSprites, scenePos } from '../art/battleScene';
 
-const W = 360, H = 460;
-const COL = { guardian: '#4C8DFF', blade: '#E5484D', marksman: '#E8B45A', mage: '#A855F7', warden: '#22D3EE' };
-const pos = (u) => ({ x: 60 + (u.slot % 3) * 120, y: u.side === 'd' ? (u.slot < 3 ? 150 : 70) : (u.slot < 3 ? 300 : 385) });
+const W = SCENE_W, H = SCENE_H;
 
 // Plays back the server-computed log; nothing here decides who wins.
 export default function BattleReplay({ log, onClose }) {
@@ -20,42 +19,46 @@ export default function BattleReplay({ log, onClose }) {
 
     useEffect(() => {
         const ctx = ref.current.getContext('2d');
-        const st = Object.fromEntries(log.units.map((u) => [u.id, { ...u, hp: u.max, ...pos(u), lunge: 0, flash: 0, dead: false }]));
-        const floats = []; let ult = 0, i = 0, t = 0, last = performance.now(), raf;
-        const end = log.duration + 800;
+        const biome = log.biome ?? 0;
+        const sprites = loadSprites(log.units, biome);
+        const st = Object.fromEntries(log.units.map((u) => [u.id, { ...u, hp: u.max, ...scenePos(u), lunge: 0, flash: 0, dead: false, deadFor: 0 }]));
+        const floats = [];
+        const ults = [];
+        let i = 0, t = 0, last = performance.now(), raf;
+        const end = log.duration + 900;
 
         const frame = (now) => {
-            t += (now - last) * speedRef.current; last = now;
+            const dt = (now - last) * speedRef.current;
+            t += dt; last = now;
             while (i < log.events.length && log.events[i].t <= t) {
                 const e = log.events[i++], d = st[e.d];
                 if (e.k === 'die') { d.dead = true; continue; }
                 d.hp = e.hp;
-                floats.push({ x: d.x, y: d.y - 30, v: e.k === 'heal' ? `+${e.v}` : `-${e.v}`, heal: e.k === 'heal', life: 1 });
+                floats.push({ x: d.x + (Math.random() * 16 - 8), y: d.y - 50, v: e.k === 'heal' ? `+${e.v}` : `-${e.v}`, heal: e.k === 'heal', big: !!e.ult, life: 1 });
                 if (e.k === 'atk') { st[e.s].lunge = 1; d.flash = 1; if (speedRef.current < 100) sfx.hit(); }
-                if (e.ult) { if (ult <= 0) sfx.ult(); ult = 1; }
+                if (e.ult && e.s && !ults.some((r) => r.id === e.s && r.life > 0.6)) {
+                    if (speedRef.current < 100) sfx.ult();
+                    ults.push({ id: e.s, x: st[e.s].x, y: st[e.s].y, color: lightOf(st[e.s], biome), life: 1 });
+                }
             }
-            ctx.fillStyle = '#07080D'; ctx.fillRect(0, 0, W, H);
-            ctx.fillStyle = '#12141C'; ctx.fillRect(0, H / 2 - 1, W, 2);
-            for (const u of Object.values(st)) {
-                if (u.dead) continue;
-                const dir = u.side === 'a' ? -1 : 1, lx = still ? 0 : Math.sin(u.lunge * Math.PI) * 18 * dir;
-                const bob = still ? 0 : Math.sin(now / 400 + u.slot) * 2;
-                ctx.shadowColor = u.flash > 0 ? '#fff' : COL[u.class]; ctx.shadowBlur = 14;
-                ctx.fillStyle = u.flash > 0.5 ? '#fff' : COL[u.class];
-                ctx.beginPath(); ctx.arc(u.x, u.y + lx + bob, 22, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
-                ctx.fillStyle = '#ECE9E1'; ctx.font = '11px Inter, sans-serif'; ctx.textAlign = 'center';
-                ctx.fillText(u.name.replace('Boss: ', ''), u.x, u.y + 40);
-                ctx.fillStyle = '#1B1E2A'; ctx.fillRect(u.x - 26, u.y - 36, 52, 5);
-                ctx.fillStyle = u.side === 'a' ? '#22D3EE' : '#E5484D'; ctx.fillRect(u.x - 26, u.y - 36, 52 * (u.hp / u.max), 5);
-                u.lunge = Math.max(0, u.lunge - 0.05 * speedRef.current); u.flash = Math.max(0, u.flash - 0.08 * speedRef.current);
+            drawBackground(ctx, biome, now, still);
+            const order = Object.values(st).sort((a, b) => a.y - b.y); // back rows first
+            for (const u of order) {
+                drawUnit(ctx, u, sprites[u.id], now, still);
+                const k = Math.min(dt, 100) / 16;
+                u.lunge = Math.max(0, u.lunge - 0.05 * k); u.flash = Math.max(0, u.flash - 0.08 * k);
+                if (u.dead) u.deadFor += Math.min(dt, 100);
             }
+            drawUltimates(ctx, ults, still);
+            for (const r of ults) r.life -= 0.03 * Math.max(1, Math.min(dt, 100) / 16);
             const finished = t >= end;
             for (const f of finished ? [] : floats) {
-                ctx.globalAlpha = f.life; ctx.fillStyle = f.heal ? '#22D3EE' : '#E8B45A'; ctx.font = '600 14px Inter, sans-serif'; ctx.textAlign = 'center';
+                ctx.globalAlpha = Math.max(0, f.life);
+                ctx.fillStyle = f.heal ? '#22D3EE' : f.big ? '#ffd98a' : '#E8B45A';
+                ctx.font = `600 ${f.big ? 18 : 14}px Inter, sans-serif`; ctx.textAlign = 'center';
                 ctx.fillText(f.v, f.x, f.y); f.y -= 0.6; f.life -= 0.02;
             }
             ctx.globalAlpha = 1;
-            if (ult > 0 && !still) { ctx.fillStyle = `rgba(0,0,0,${ult * 0.5})`; ctx.fillRect(0, 0, W, H); ult -= 0.04; }
             if (finished) { setDone(true); (log.winner === 'attacker' ? sfx.victory : sfx.defeat)(); return; }
             raf = requestAnimationFrame(frame);
         };

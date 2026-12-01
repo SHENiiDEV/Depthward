@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import SoundToggle from '../Components/SoundToggle';
+import DepthScene from '../Components/DepthScene';
 
 const NAV = [
     ['Camp', '/camp'], ['Heroes', '/heroes'], ['Descent', '/descent'], ['Summon', '/summon'], ['Shop', '/shop'],
@@ -10,7 +11,7 @@ function Energy({ r }) {
     const [left, setLeft] = useState(r.nextEnergyIn);
     useEffect(() => { setLeft(r.nextEnergyIn); const id = setInterval(() => setLeft((v) => Math.max(0, v - 1)), 1000); return () => clearInterval(id); }, [r.nextEnergyIn, r.energy]);
     const m = String(Math.floor(left / 60)).padStart(2, '0'), s = String(left % 60).padStart(2, '0');
-    return <span title="Energy: +1 every 6 minutes">⚡ <b className="text-text">{r.energy}/{r.energyMax}</b>{left > 0 && <span className="ml-1 text-xs">+1 in {m}:{s}</span>}</span>;
+    return <span title="Energy: +1 every 6 minutes">⚡ <b className="text-text">{r.energy}/{r.energyMax}</b>{left > 0 && <span className="ml-1 hidden text-xs min-[400px]:inline">+1 in {m}:{s}</span>}</span>;
 }
 
 export default function GameLayout({ children }) {
@@ -19,8 +20,15 @@ export default function GameLayout({ children }) {
     const r = props.resources;
     return (
         <div className="mx-auto flex min-h-screen max-w-xl flex-col">
+            {/* Desktop: the same layout centred, with the current layer's art on both sides. */}
             {r && (
-                <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-surface-2 bg-bg/95 px-4 py-2 text-sm text-muted backdrop-blur">
+                <>
+                    <DepthScene depth={r.depth} tall className="pointer-events-none fixed inset-y-0 left-0 z-0 hidden w-[calc((100vw-36rem)/2)] lg:block" />
+                    <DepthScene depth={r.depth} tall className="pointer-events-none fixed inset-y-0 right-0 z-0 hidden w-[calc((100vw-36rem)/2)] -scale-x-100 lg:block" />
+                </>
+            )}
+            {r && (
+                <div className="sticky top-0 z-10 flex items-center justify-between gap-x-2 border-b border-surface-2 bg-bg/95 px-3 py-2 text-[13px] text-muted backdrop-blur">
                     <Energy r={r} />
                     <span>🪙 <b className="text-text">{r.gold}</b></span>
                     <span><span className="text-abyss-2">◆</span> <b className="text-text">{r.crystals}</b></span>
@@ -30,7 +38,7 @@ export default function GameLayout({ children }) {
                 </div>
             )}
             {props.flash.status && <p className="m-3 rounded-lg bg-surface-2 p-3 text-sm">{props.flash.status}</p>}
-            <main key={path} className="screen-in flex-1 px-4 pb-24 pt-4">{children}</main>
+            <main key={path} className="screen-in relative flex-1 px-4 pb-24 pt-4">{children}</main>
             <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-surface-2 bg-surface/95 backdrop-blur">
                 <ul className="mx-auto flex max-w-xl">
                     {NAV.map(([label, href]) => (

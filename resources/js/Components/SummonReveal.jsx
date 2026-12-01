@@ -3,6 +3,7 @@ import { RARITY } from './HeroTile';
 import { Button } from './ui';
 import { useReducedMotion } from './landing/hooks';
 import { sfx } from '../sound';
+import HeroArt from './HeroArt';
 
 const ORDER = ['legendary', 'epic', 'rare', 'common'];
 
@@ -24,7 +25,7 @@ export default function SummonReveal({ results, onClose }) {
     }, [still, best]);
 
     return (
-        <div role="dialog" aria-modal="true" aria-label="Summon results" className="fixed inset-0 z-30 flex flex-col items-center justify-center overflow-hidden bg-bg p-4">
+        <div role="dialog" aria-modal="true" aria-label="Summon results" className="fixed inset-0 z-30 flex flex-col items-center justify-center overflow-y-auto overflow-x-hidden bg-bg p-4">
             {phase !== 'cards' ? (
                 <div className={`relative ${phase === 'crack' ? 'summon-shake' : ''}`} style={{ '--glow': color }} aria-hidden>
                     <svg viewBox="0 0 200 240" className={`w-48 ${phase === 'burst' ? 'summon-burst' : ''}`}>
@@ -36,13 +37,13 @@ export default function SummonReveal({ results, onClose }) {
                 </div>
             ) : (
                 <>
-                    <div className={`grid w-full gap-2 ${results.length > 1 ? 'max-w-md grid-cols-2 sm:grid-cols-5' : 'max-w-[200px] grid-cols-1'}`}>
+                    <div className={`grid w-full gap-1.5 ${results.length > 1 ? 'max-w-lg grid-cols-5' : 'max-w-[200px] grid-cols-1'}`}>
                         {results.map((h, i) => (
-                            <div key={i} className="summon-card rounded-xl bg-surface p-3 text-center" style={{ animationDelay: still ? '0ms' : `${i * 90}ms`, border: `1px solid ${RARITY[h.rarity]}`, boxShadow: `0 0 18px ${RARITY[h.rarity]}55` }}>
-                                <p className="font-display text-3xl" style={{ color: RARITY[h.rarity] }}>{h.name[0]}</p>
-                                <p className="text-sm font-semibold">{h.name}</p>
-                                <p className="text-xs capitalize text-muted">{h.rarity}</p>
-                                <p className="text-xs text-amber">{h.new ? 'NEW' : h.gold ? `+${h.gold} gold` : '+★'}</p>
+                            <div key={i} className={`summon-card rounded-xl bg-surface text-center ${results.length > 1 ? "p-1" : "p-3"}`} style={{ animationDelay: still ? '0ms' : `${i * 90}ms`, border: `1px solid ${RARITY[h.rarity]}`, boxShadow: `0 0 18px ${RARITY[h.rarity]}55` }}>
+                                <HeroArt hero={h} variant="portrait" className="mx-auto mb-1 aspect-square w-full rounded-lg" />
+                                <p className={`truncate font-semibold ${results.length > 1 ? "text-[11px]" : "text-sm"}`}>{h.name}</p>
+                                {results.length === 1 && <p className="text-xs capitalize text-muted">{h.rarity}</p>}
+                                <p className="text-[11px] text-amber">{h.new ? 'NEW' : h.gold ? `+${h.gold} gold` : '+★'}</p>
                             </div>
                         ))}
                     </div>

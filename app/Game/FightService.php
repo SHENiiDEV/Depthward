@@ -54,7 +54,7 @@ class FightService
 
         $reason = $log['winner'] === 'attacker' ? null : self::defeatReason($log, $floor, Stats::squadPower($squad), Stats::squadPower($enemies));
 
-        return $log + ['reason' => $reason, 'title' => "Floor $floor", 'floor' => $floor, 'reward' => $reward, 'exp' => $exp, 'drops' => $drops, 'boss' => FloorGenerator::isBoss($floor), 'wall' => Economy::isWall($floor)];
+        return $log + ['reason' => $reason, 'title' => "Floor $floor", 'biome' => FloorGenerator::biomeIndex($floor), 'floor' => $floor, 'reward' => $reward, 'exp' => $exp, 'drops' => $drops, 'boss' => FloorGenerator::isBoss($floor), 'wall' => Economy::isWall($floor)];
     }
 
     /** Why a descent fight was lost, in words the defeat screen can show. */

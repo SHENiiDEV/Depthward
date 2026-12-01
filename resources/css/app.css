@@ -52,3 +52,11 @@ body {
 /* Screen change: short fade so navigation feels responsive (200-250 ms). */
 @keyframes screen-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .screen-in { animation: screen-in 0.22s ease-out; }
+
+/* Legendary: animated amber frame. */
+@keyframes legendary-glow { 0%, 100% { box-shadow: 0 0 0 1px #E8B45A, 0 0 10px #E8B45A66; } 50% { box-shadow: 0 0 0 1px #ffd98a, 0 0 22px #E8B45Aaa; } }
+.legendary-frame { animation: legendary-glow 2.4s ease-in-out infinite; }
+
+/* Legendary: animated amber frame. */
+@keyframes legendary-glow { 0%, 100% { box-shadow: 0 0 0 1px #E8B45A, 0 0 10px #E8B45A66; } 50% { box-shadow: 0 0 0 1px #ffd98a, 0 0 22px #E8B45Aaa; } }
+.legendary-frame { animation: legendary-glow 2.4s ease-in-out infinite; }

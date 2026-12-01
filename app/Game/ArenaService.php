@@ -113,7 +113,7 @@ class ArenaService
                 app(SeasonService::class)->addPoints($u, config('seasons.points.arena_win'));
             }
 
-            return $log + ['title' => 'Arena: '.$opponent->name, 'lines' => [
+            return $log + ['biome' => 5, 'title' => 'Arena: '.$opponent->name, 'lines' => [
                 ($ratingDelta >= 0 ? '+' : '').$ratingDelta.' rating ('.self::league($u->arena_rating)['name'].')',
                 "+$tokens arena tokens",
             ]];

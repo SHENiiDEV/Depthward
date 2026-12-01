@@ -32,7 +32,7 @@ class HandleInertiaRequests extends Middleware
                 'verified' => $user->hasVerifiedEmail(),
             ] : null],
             'resources' => $user ? [
-                'gold' => $user->gold, 'crystals' => $user->crystals, 'scrolls' => $user->scrolls, 'runes' => $user->runes,
+                'depth' => $user->depth, 'gold' => $user->gold, 'crystals' => $user->crystals, 'scrolls' => $user->scrolls, 'runes' => $user->runes,
                 'energy' => $energy, 'energyMax' => $user->energyMax(), 'premium' => $user->isPremium(),
                 'nextEnergyIn' => $energy >= $user->energyMax() ? 0 : config('progression.energy.seconds_per_point') - $rem,
             ] : null,

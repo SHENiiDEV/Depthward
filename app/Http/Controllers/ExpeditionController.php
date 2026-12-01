@@ -68,7 +68,7 @@ class ExpeditionController extends Controller
                 app(QuestTracker::class)->bump($user, 'expedition');
             }
 
-            return $log + ['title' => $this->today()['name'], 'lines' => $lines];
+            return $log + ['biome' => FloorGenerator::biomeIndex($this->enemyFloor($user)), 'title' => $this->today()['name'], 'lines' => $lines];
         });
 
         return back()->with('battle', $log);
