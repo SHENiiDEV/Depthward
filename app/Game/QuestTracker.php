@@ -23,7 +23,7 @@ class QuestTracker
     }
 
     /**
-     * @return list<array{key: string, name: string, goal: int, progress: int, claimed: bool, reward: string}>
+     * @return list<array{key: string, name: string, goal: int, progress: int, claimed: bool, reward: array{icon: string, amount: int}}>
      */
     public function today(User $user): array
     {
@@ -32,7 +32,7 @@ class QuestTracker
         return collect(config('modes.quests'))->map(fn (array $q, string $key) => [
             'key' => $key, 'name' => $q['name'], 'goal' => $q['goal'],
             'progress' => $rows[$key]->progress ?? 0, 'claimed' => $rows[$key]->claimed ?? false,
-            'reward' => isset($q['crystals']) ? "◆ {$q['crystals']}" : "🪙 {$q['gold']}",
+            'reward' => isset($q['crystals']) ? ['icon' => 'crystal', 'amount' => $q['crystals']] : ['icon' => 'gold', 'amount' => $q['gold']],
         ])->values()->all();
     }
 

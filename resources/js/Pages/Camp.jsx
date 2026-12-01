@@ -3,6 +3,8 @@ import { useEffect } from 'react';
 import { soundEnabled, startAmbient, stopAmbient } from '../sound';
 import { Button } from '../Components/ui';
 import GameLayout from '../Layouts/GameLayout';
+import { Amount } from '../Components/Icon';
+import { CampScene } from '../Components/Scenes';
 
 export default function Camp({ depth, offline, quests, squadPower, squadSize }) {
     const { auth } = usePage().props;
@@ -20,7 +22,7 @@ export default function Camp({ depth, offline, quests, squadPower, squadSize }) 
                     <div className="w-full max-w-sm rounded-2xl bg-surface p-6 text-center">
                         <h2 className="font-display text-2xl text-amber">While you were away</h2>
                         <p className="mt-2 text-sm text-muted">{Math.floor(offline.minutes / 60)}h {offline.minutes % 60}m of descent earned</p>
-                        <p className="my-4 text-3xl">🪙 {offline.gold}</p>
+                        <p className="my-4 text-3xl"><Amount icon="gold" value={offline.gold} size={28} /></p>
                         <Button className="w-full" onClick={() => router.post('/offline/claim', {}, { preserveScroll: true })}>Collect</Button>
                     </div>
                 </div>
@@ -28,10 +30,15 @@ export default function Camp({ depth, offline, quests, squadPower, squadSize }) 
             <div className="flex items-center justify-between">
                 <h1 className="font-display text-2xl text-amber">Camp</h1>
             </div>
-            <div className="mt-6 rounded-2xl bg-surface p-6 text-center">
-                <p className="text-sm text-muted">Current depth</p>
-                <p className="font-display text-6xl">{depth}</p>
-                <Link href="/descent" className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-amber px-10 font-semibold text-bg no-underline">Descend</Link>
+            <div className="relative mt-4 overflow-hidden rounded-2xl">
+                <CampScene className="h-48 w-full" />
+                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-bg/95 via-bg/60 to-transparent p-4">
+                    <div>
+                        <p className="text-xs uppercase tracking-widest text-muted">Current depth</p>
+                        <p className="font-display text-5xl leading-none">{depth}</p>
+                    </div>
+                    <Link href="/descent" className="inline-flex min-h-11 items-center rounded-lg bg-amber px-8 font-semibold text-bg no-underline">Descend</Link>
+                </div>
             </div>
             <div className="mt-4 rounded-2xl bg-surface p-4">
                 <p className="text-sm text-muted">Squad power</p>
@@ -45,7 +52,7 @@ export default function Camp({ depth, offline, quests, squadPower, squadSize }) 
                         <li key={q.key} className="flex items-center justify-between gap-2 text-sm">
                             <span className={q.claimed ? 'text-muted line-through' : ''}>{q.name} <span className="text-xs text-muted">({q.progress}/{q.goal})</span></span>
                             {q.claimed ? <span className="text-xs text-abyss-2">✓</span> : (
-                                <Button className="!min-h-9 !px-3 text-xs" disabled={q.progress < q.goal} onClick={() => router.post(`/quests/${q.key}/claim`, {}, { preserveScroll: true })}>{q.reward}</Button>
+                                <Button className="!min-h-9 !px-3 text-xs" disabled={q.progress < q.goal} onClick={() => router.post(`/quests/${q.key}/claim`, {}, { preserveScroll: true })}><Amount icon={q.reward.icon} value={q.reward.amount} color="#07080D" size={12} /></Button>
                             )}
                         </li>
                     ))}

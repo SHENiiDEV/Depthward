@@ -60,3 +60,9 @@ body {
 /* Legendary: animated amber frame. */
 @keyframes legendary-glow { 0%, 100% { box-shadow: 0 0 0 1px #E8B45A, 0 0 10px #E8B45A66; } 50% { box-shadow: 0 0 0 1px #ffd98a, 0 0 22px #E8B45Aaa; } }
 .legendary-frame { animation: legendary-glow 2.4s ease-in-out infinite; }
+
+/* Scene details */
+@keyframes scene-flame { 0%, 100% { transform: scale(1, 1); } 30% { transform: scale(0.94, 1.08); } 60% { transform: scale(1.05, 0.95); } }
+@keyframes scene-spark { from { transform: translateY(0); opacity: 0.9; } to { transform: translateY(-120px) translateX(6px); opacity: 0; } }
+.scene-flame { animation: scene-flame 0.9s ease-in-out infinite; }
+.scene-spark { animation: scene-spark 2.4s linear infinite; }

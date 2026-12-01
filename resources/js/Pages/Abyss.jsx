@@ -2,6 +2,7 @@ import { Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { Button } from '../Components/ui';
 import GameLayout from '../Layouts/GameLayout';
+import { Amount } from '../Components/Icon';
 
 export default function Abyss({ shards, rebirths, maxDepth, depth, minDepth, canRebirth, projectedShards, upgrades }) {
     const { errors } = usePage().props;
@@ -12,7 +13,7 @@ export default function Abyss({ shards, rebirths, maxDepth, depth, minDepth, can
             <h1 className="font-display text-2xl text-amber">The Abyss</h1>
             <div className="mt-3 rounded-2xl bg-surface p-4">
                 <p className="text-sm text-muted">Abyss Shards</p>
-                <p className="font-display text-4xl">◆ {shards}</p>
+                <p className="font-display text-4xl"><Amount icon="shard" value={shards} size={30} /></p>
                 <p className="mt-1 text-xs text-muted">Rebirths {rebirths} · deepest floor ever {maxDepth} · current depth {depth}</p>
             </div>
 
@@ -37,7 +38,7 @@ export default function Abyss({ shards, rebirths, maxDepth, depth, minDepth, can
                             <p className="text-xs text-muted">{u.text}</p>
                         </div>
                         <Button className="!min-h-10 !px-4" disabled={u.level >= u.max || shards < u.cost} onClick={() => router.post('/abyss/upgrade', { upgrade: u.key }, { preserveScroll: true })}>
-                            {u.level >= u.max ? 'Max' : `◆ ${u.cost}`}
+                            {u.level >= u.max ? 'Max' : <Amount icon="shard" value={u.cost} />}
                         </Button>
                     </li>
                 ))}

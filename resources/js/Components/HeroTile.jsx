@@ -1,4 +1,5 @@
 import HeroArt from './HeroArt';
+import Icon from './Icon';
 
 export const RARITY = { common: '#9AA0AE', rare: '#4C8DFF', epic: '#A855F7', legendary: '#E8B45A' };
 export const CLASS_LABEL = { guardian: 'Guardian', blade: 'Blade', marksman: 'Marksman', mage: 'Mage', warden: 'Warden' };
@@ -15,7 +16,7 @@ export default function HeroTile({ hero, compact = false, selected = false, ...r
                     <p className="truncate text-xs text-muted">{CLASS_LABEL[hero.class]} · {FACTION_LABEL[hero.faction]}</p>
                 </div>
             </div>
-            {!compact && <p className="mt-2 text-xs text-muted">Lv {hero.level} · ★{hero.stars} · HP {hero.hp} · ATK {hero.atk} · Power {hero.power}</p>}
+            {!compact && <p className="mt-2 text-xs text-muted">Lv {hero.level} · <Icon name="star" size={11} />{hero.stars} · HP {hero.hp} · ATK {hero.atk} · Power {hero.power}</p>}
         </div>
     );
 }

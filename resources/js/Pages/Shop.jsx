@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Button } from '../Components/ui';
 import { money } from '../money';
 import GameLayout from '../Layouts/GameLayout';
+import { Amount } from '../Components/Icon';
 
 const GROUPS = [['starter', 'Starter'], ['premium', 'Premium'], ['season', 'Season'], ['breakthrough', 'Breakthrough'], ['crystals', 'Crystals']];
 
@@ -27,7 +28,7 @@ export default function Shop({ products, currency, comingSoon, premiumUntil, dai
                         <div className="mb-2 rounded-xl bg-surface p-3 text-sm">
                             Premium active until {new Date(premiumUntil).toLocaleDateString()}.
                             <Button className="ml-3 !min-h-9 !px-4 text-sm" disabled={!dailyAvailable} onClick={() => router.post('/shop/daily', {}, { preserveScroll: true })}>
-                                {dailyAvailable ? `Collect ◆${dailyCrystals}` : 'Collected today'}
+                                {dailyAvailable ? <>Collect <Amount icon="crystal" value={dailyCrystals} /></> : 'Collected today'}
                             </Button>
                         </div>
                     )}

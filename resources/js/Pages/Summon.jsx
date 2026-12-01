@@ -5,6 +5,7 @@ import SummonReveal from '../Components/SummonReveal';
 import SummonStone from '../Components/landing/SummonStone';
 import { Button } from '../Components/ui';
 import GameLayout from '../Layouts/GameLayout';
+import Icon, { Amount } from '../Components/Icon';
 
 const ORDER = ['legendary', 'epic', 'rare', 'common'];
 
@@ -35,9 +36,9 @@ export default function Summon({ rates, pity, pityMax, freeAvailable, scrollPric
             {errors.summon && <p role="alert" className="mt-3 text-center text-sm text-danger">{errors.summon}</p>}
             <div className="mt-4 grid grid-cols-2 gap-3">
                 <Button disabled={!!cracking || (!freeAvailable && resources.scrolls < 1)} onClick={() => pull(1)}>
-                    {freeAvailable ? 'Free summon' : 'Summon ×1 · 📜1'}
+                    {freeAvailable ? 'Free summon' : <>Summon ×1 · <Amount icon="scroll" value={1} /></>}
                 </Button>
-                <Button disabled={!!cracking || resources.scrolls < 10} onClick={() => pull(10)}>Summon ×10 · 📜10</Button>
+                <Button disabled={!!cracking || resources.scrolls < 10} onClick={() => pull(10)}>Summon ×10 · <Amount icon="scroll" value={10} /></Button>
             </div>
             {freeAvailable && <p className="mt-2 text-center text-xs text-amber">Your first summon is free and guarantees an epic hero.</p>}
             <p className="mt-2 text-center text-xs text-muted">A ×10 always contains at least one rare or better.</p>
@@ -52,9 +53,9 @@ export default function Summon({ rates, pity, pityMax, freeAvailable, scrollPric
 
             <section className="mt-4 rounded-2xl bg-surface p-4">
                 <h2 className="text-sm text-muted">Scrolls</h2>
-                <p className="mt-1 text-sm">1 scroll = <span className="text-abyss-2">◆</span> {scrollPrice} crystals</p>
+                <p className="mt-1 flex items-center gap-1 text-sm">1 <Icon name="scroll" /> = <Amount icon="crystal" value={scrollPrice} /> crystals</p>
                 <Button variant="ghost" className="mt-2 w-full" disabled={resources.crystals < scrollPrice * 10} onClick={() => router.post('/summon/scrolls', { count: 10 }, { preserveScroll: true })}>
-                    Buy 10 scrolls · ◆ {scrollPrice * 10}
+                    Buy 10 scrolls · <Amount icon="crystal" value={scrollPrice * 10} />
                 </Button>
             </section>
 

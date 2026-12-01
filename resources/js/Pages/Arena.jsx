@@ -5,6 +5,7 @@ import { FACTION_LABEL } from '../Components/HeroTile';
 import ModeTabs from '../Components/ModeTabs';
 import { Button } from '../Components/ui';
 import GameLayout from '../Layouts/GameLayout';
+import { ArenaScene } from '../Components/Scenes';
 
 const CREST = { order: '#E8B45A', exiles: '#4C8DFF', deepborn: '#22D3EE', ashen: '#E5484D' };
 const STYLE = { aggressor: 'Aggressor', defender: 'Defender', faction: 'Faction squad' };
@@ -22,7 +23,10 @@ export default function Arena({ rating, league, tokens, attemptsLeft, attemptsMa
         <GameLayout>
             <Head title="Arena" />
             <ModeTabs />
-            <h1 className="font-display text-2xl text-amber">Arena</h1>
+            <div className="relative mb-3 overflow-hidden rounded-2xl">
+                <ArenaScene className="h-32 w-full" />
+                <h1 className="absolute bottom-3 left-4 font-display text-2xl text-amber drop-shadow">Arena</h1>
+            </div>
             <div className="mt-3 rounded-2xl bg-surface p-4">
                 <p className="font-display text-xl">{league.name}</p>
                 <p className="text-sm text-muted">Rating {rating}{league.next ? ` · next league at ${league.next}` : ''} · tokens {tokens} · attempts {attemptsLeft}/{attemptsMax}</p>

@@ -75,6 +75,58 @@ function weapon(cls, rim, glow, accent, faction, r) {
     }
 }
 
+
+// Enemy species per biome. Returns null when the biome uses the humanoid body (halls, drowned, bone get armour or rags on top).
+function creature(biome, cls, r, rim, glow, accent) {
+    const g = (inner) => `<g fill="${DARK}" stroke="${rim}" stroke-width="2" filter="url(#rim)">${inner}</g>`;
+    const eye = (x, y, rr = 3) => `<circle cx="${x}" cy="${y}" r="${rr}" fill="#ff3b3b" filter="url(#glow)"/>`;
+    switch (biome % 6) {
+        case 1: { // Fungal Caverns: spore beasts with wide caps
+            const w = 46 + r() * 16;
+            const spots = Array.from({ length: 6 }, () => `<circle cx="${100 + (r() - 0.5) * w * 1.4}" cy="${84 + r() * 14}" r="${2 + r() * 3}" fill="${glow}" opacity="0.8"/>`).join('');
+            const spores = Array.from({ length: 10 }, () => `<circle cx="${40 + r() * 120}" cy="${40 + r() * 200}" r="${1 + r() * 2}" fill="${rim}" opacity="${0.3 + r() * 0.5}"/>`).join('');
+            return `${g(`<path d="M86 246 Q78 190 86 120 L114 120 Q122 190 114 246 Z"/><path d="M86 160 Q60 170 54 200 L62 204 Q70 180 88 176 Z"/><path d="M114 160 Q140 170 146 200 L138 204 Q130 180 112 176 Z"/><path d="M${100 - w} 112 Q100 ${40 - r() * 14} ${100 + w} 112 Q100 124 ${100 - w} 112 Z"/>`)}
+                <g filter="url(#glow)">${spots}${spores}</g>${eye(93, 132, 2.4)}${eye(107, 132, 2.4)}`;
+        }
+        case 3: // Deep Forges: stone golems up front, fire spirits behind
+            if (cls === 'guardian' || cls === 'blade') {
+                const cracks = `<path d="M90 140 L100 156 L94 172 M110 132 L104 150 L114 166 M80 200 L90 214" fill="none" stroke="${glow}" stroke-width="2.4" filter="url(#glow)"/>`;
+                return `${g(`<path d="M80 246 L82 196 L96 192 L98 246 Z"/><path d="M102 246 L104 192 L118 196 L120 246 Z"/><path d="M70 118 L130 118 L136 196 L64 196 Z"/><path d="M54 122 L72 118 L74 176 L48 184 Z"/><path d="M146 122 L128 118 L126 176 L152 184 Z"/><rect x="44" y="178" width="22" height="20" rx="4"/><rect x="134" y="178" width="22" height="20" rx="4"/><path d="M84 116 L84 88 L116 88 L116 116 Z"/>`)}
+                    ${cracks}<rect x="90" y="98" width="20" height="4" fill="${glow}" filter="url(#glow)"/>`;
+            }
+            return `<g filter="url(#glow)"><path d="M100 ${40 + r() * 12} C130 90 140 140 124 190 C140 200 132 236 100 246 C68 236 60 200 76 190 C60 140 70 90 100 ${40 + r() * 12} Z" fill="${glow}" opacity="0.55"/>
+                <path d="M100 90 C118 126 122 160 110 200 C118 214 110 232 100 236 C90 232 82 214 90 200 C78 160 82 126 100 90 Z" fill="${accent}" opacity="0.5"/></g>
+                ${g(`<path d="M86 150 Q100 136 114 150 Q112 170 100 176 Q88 170 86 150 Z"/>`)}${eye(94, 154, 2.6)}${eye(106, 154, 2.6)}`;
+        case 5: { // Heart of the Rift: tentacled spawn with one great eye
+            const tent = Array.from({ length: 6 }, (_, i) => {
+                const x = 70 + i * 12;
+                const sway = (r() - 0.5) * 30;
+                return `<path d="M${x} 170 Q${x + sway} 210 ${x + sway * 1.4} 248 L${x + sway * 1.4 + 6} 248 Q${x + sway + 8} 208 ${x + 10} 170 Z"/>`;
+            }).join('');
+            return `${g(`${tent}<path d="M100 ${70 - r() * 10} C150 80 156 150 130 176 L70 176 C44 150 50 80 100 ${70 - r() * 10} Z"/>`)}
+                <circle cx="100" cy="124" r="18" fill="${glow}" opacity="0.35" filter="url(#glow)"/><circle cx="100" cy="124" r="11" fill="#ff3b3b" filter="url(#glow)"/><ellipse cx="100" cy="124" rx="3" ry="9" fill="${DARK}"/>`;
+        }
+        default:
+            return null;
+    }
+}
+
+// Extra details over the humanoid body for the halls (rags), the drowned (weed, fins) and the bone forest (ribs, skull).
+function humanoidDressing(biome, r, rim, glow) {
+    switch (biome % 6) {
+        case 2:
+            return `<g fill="none" stroke="${glow}" stroke-width="1.6" opacity="0.8">${Array.from({ length: 7 }, () => {
+                const x = 74 + r() * 52;
+                return `<path d="M${x} ${118 + r() * 20} q${(r() - 0.5) * 10} 30 ${(r() - 0.5) * 6} ${50 + r() * 40}"/>`;
+            }).join('')}</g><path d="M84 86 L74 72 L88 80 Z M116 86 L126 72 L112 80 Z" fill="${rim}" opacity="0.8"/>`;
+        case 4:
+            return `<g fill="none" stroke="${rim}" stroke-width="1.6" opacity="0.9">${[134, 144, 154, 164, 174].map((y) => `<path d="M${84 + (y - 134) / 6} ${y} Q100 ${y + 6} ${116 - (y - 134) / 6} ${y}"/>`).join('')}<path d="M100 128 L100 182"/></g>
+                <path d="M90 104 L94 110 M110 104 L106 110 M95 108 L105 108" stroke="${rim}" stroke-width="1.4"/>`;
+        default:
+            return '';
+    }
+}
+
 /**
  * @param {{key: string, class: string, faction?: string, rarity?: string, enemy?: boolean, biome?: number, boss?: boolean}} unit
  * @param {'portrait'|'figure'|'full'} variant
@@ -102,9 +154,14 @@ export function heroSvg(unit, variant = 'figure') {
         </g>
         ${enemy ? '' : `<g filter="url(#glow)" opacity="0.9">${EMBLEM[unit.faction]?.(100, 148, glow) ?? ''}</g>`}`;
 
+    const species = enemy ? creature(unit.biome ?? 0, unit.class, r, rim, glow, accent) : null;
+    const crown = unit.boss && species ? `<g fill="${DARK}" stroke="${rim}" stroke-width="2"><path d="M78 ${species.includes('M100 4') ? 58 : 70} L84 48 L92 64 L100 40 L108 64 L116 48 L122 70 Z"/></g>` : '';
+    const look = species
+        ? species + crown
+        : `${body}${enemy ? humanoidDressing(unit.biome ?? 0, r, rim, glow) : ''}${helm(unit.class, r, rim, eye, unit.boss)}${weapon(unit.class, rim, glow, accent, unit.faction, r)}`;
     const figure = `<g ${unit.boss ? 'transform="translate(100 246) scale(1.12) translate(-100 -246)"' : ''}>
         <ellipse cx="100" cy="248" rx="46" ry="7" fill="#000" opacity="0.55"/>
-        ${body}${helm(unit.class, r, rim, eye, unit.boss)}${weapon(unit.class, rim, glow, accent, unit.faction, r)}</g>`;
+        ${look}</g>`;
 
     const defs = `<defs>
         <radialGradient id="back" cx="50%" cy="42%" r="55%"><stop offset="0" stop-color="${back}" stop-opacity="0.75"/><stop offset="0.45" stop-color="${back}" stop-opacity="0.22"/><stop offset="1" stop-color="${back}" stop-opacity="0"/></radialGradient>

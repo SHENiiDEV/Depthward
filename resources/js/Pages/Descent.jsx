@@ -7,6 +7,7 @@ import { Button } from '../Components/ui';
 import { money } from '../money';
 import GameLayout from '../Layouts/GameLayout';
 import DepthScene from '../Components/DepthScene';
+import { Amount } from '../Components/Icon';
 
 export default function Descent({ rebirth, layerNow, offer, depth, next, floors, squadPower, squadSize, costs }) {
     const energy = usePage().props.resources.energy;
@@ -66,7 +67,7 @@ export default function Descent({ rebirth, layerNow, offer, depth, next, floors,
                             <p className="text-xs text-muted">{f.biome} · enemy power <span className={f.power > squadPower * 1.2 ? 'text-danger' : f.power > squadPower * 0.8 ? 'text-amber' : 'text-abyss-2'}>{f.power}</span></p>
                             {f.modifiers.length > 0 && <p className="text-xs text-amber/80">{f.modifiers.map((m) => m.name).join(' · ')}</p>}
                         </div>
-                        {f.floor <= next && <Button className="!min-h-11 !px-5" disabled={busy || !squadSize || energy < costs[f.floor]} onClick={() => fight(f.floor)}>{f.cleared ? 'Farm' : 'Fight'} · ⚡{costs[f.floor]}</Button>}
+                        {f.floor <= next && <Button className="!min-h-11 !px-5" disabled={busy || !squadSize || energy < costs[f.floor]} onClick={() => fight(f.floor)}>{f.cleared ? 'Farm' : 'Fight'} · <Amount icon="energy" value={costs[f.floor]} color="#07080D" /></Button>}
                     </li>
                 ))}
             </ol>

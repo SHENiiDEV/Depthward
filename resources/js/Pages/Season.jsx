@@ -2,8 +2,16 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Button } from '../Components/ui';
 import { CLASS_LABEL, FACTION_LABEL } from '../Components/HeroTile';
 import GameLayout from '../Layouts/GameLayout';
+import { Amount } from '../Components/Icon';
 
-const label = (r) => [r.gold && `🪙${r.gold}`, r.crystals && `◆${r.crystals}`, r.scrolls && `📜${r.scrolls}`, r.hero && '★ Season hero'].filter(Boolean).join(' · ');
+const label = (r) => (
+    <span className="flex flex-wrap items-center gap-x-2">
+        {r.gold > 0 && <Amount icon="gold" value={r.gold} size={12} />}
+        {r.crystals > 0 && <Amount icon="crystal" value={r.crystals} size={12} />}
+        {r.scrolls > 0 && <Amount icon="scroll" value={r.scrolls} size={12} />}
+        {r.hero && <Amount icon="star" value="Season hero" size={12} className="text-amber" />}
+    </span>
+);
 
 function Claim({ track, row, level, premium, reward }) {
     const locked = track === 'premium' && !premium;
