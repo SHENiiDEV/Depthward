@@ -1,6 +1,6 @@
 import { Head, router } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
-import HeroTile, { FACTION_LABEL } from '../Components/HeroTile';
+import HeroTile, { HeroCard } from '../Components/HeroTile';
 import { Button } from '../Components/ui';
 import GameLayout from '../Layouts/GameLayout';
 
@@ -41,10 +41,10 @@ export default function Squad({ heroes }) {
                 className={`min-h-24 rounded-xl border border-dashed p-1 ${picked ? 'border-abyss-2' : 'border-surface-2'}`}>
                 {h ? (
                     <div draggable onDragStart={(e) => e.dataTransfer.setData('id', String(h.id))}>
-                        <HeroTile hero={h} compact />
-                        <button className="mt-1 min-h-8 text-xs text-muted" onClick={(e) => { e.stopPropagation(); remove(h.id); }}>Remove</button>
+                        <HeroCard hero={h} dense />
+                        <button className="mt-1 min-h-8 w-full text-xs text-muted" onClick={(e) => { e.stopPropagation(); remove(h.id); }}>Remove</button>
                     </div>
-                ) : <span className="flex h-full min-h-20 items-center justify-center text-xs text-muted">{i < 3 ? 'Front' : 'Back'}</span>}
+                ) : <span className="flex aspect-[200/260] items-center justify-center text-xs text-muted">{i < 3 ? 'Front' : 'Back'}</span>}
             </div>
         );
     };

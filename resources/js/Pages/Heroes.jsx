@@ -1,6 +1,6 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
-import HeroTile, { CLASS_LABEL, RARITY } from '../Components/HeroTile';
+import { CLASS_LABEL, HeroCard, RARITY } from '../Components/HeroTile';
 import { Button } from '../Components/ui';
 import GameLayout from '../Layouts/GameLayout';
 import HeroArt from '../Components/HeroArt';
@@ -80,11 +80,11 @@ export default function Heroes({ heroes, inventory }) {
                     <button key={c} onClick={() => setCls(c)} className={`min-h-11 rounded-full px-4 text-sm ${cls === c ? 'bg-amber text-bg' : 'bg-surface-2 text-muted'}`}>{c === 'all' ? 'All' : CLASS_LABEL[c]}</button>
                 ))}
             </div>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {shown.map((h) => (
-                    <button key={h.id} onClick={() => setOpenId(h.id)} className="text-left">
-                        <HeroTile hero={h} />
-                        {h.exp >= h.expNeeded && <span className="mt-1 block text-xs text-amber">● Ready to level up</span>}
+                    <button key={h.id} onClick={() => setOpenId(h.id)} className="relative rounded-xl text-left transition-transform duration-200 hover:-translate-y-0.5 focus-visible:-translate-y-0.5">
+                        <HeroCard hero={h} />
+                        {h.exp >= h.expNeeded && <span className="absolute left-1.5 top-2 rounded-full bg-amber px-2 py-0.5 text-[11px] font-semibold text-bg">Level up</span>}
                     </button>
                 ))}
             </div>

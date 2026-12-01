@@ -31,8 +31,39 @@ export function lightOf(u, biome = 0) {
 }
 
 /** Cave backdrop in the biome's light, with drifting motes. */
+const BACKDROPS = {};
+
+/** Painted arena for a biome, loaded once and shared between replays. */
+function backdrop(biome) {
+    const i = ((biome % BIOME.length) + BIOME.length) % BIOME.length;
+    if (typeof Image === 'undefined') {
+        return null;
+    }
+    if (!BACKDROPS[i]) {
+        BACKDROPS[i] = new Image();
+        BACKDROPS[i].src = `/art/scenes/battle-b${i}.webp`;
+    }
+    const img = BACKDROPS[i];
+    return img.complete && img.naturalWidth ? img : null;
+}
+
 export function drawBackground(ctx, biome, now, still) {
     const b = BIOME[biome % BIOME.length];
+    const painted = backdrop(biome);
+    if (painted) {
+        const s = Math.max(SCENE_W / painted.naturalWidth, SCENE_H / painted.naturalHeight);
+        const w = painted.naturalWidth * s, h = painted.naturalHeight * s;
+        ctx.drawImage(painted, (SCENE_W - w) / 2, (SCENE_H - h) / 2, w, h);
+        // darken so figures and HP bars stay readable
+        const shade = ctx.createLinearGradient(0, 0, 0, SCENE_H);
+        shade.addColorStop(0, 'rgba(7,8,13,0.55)');
+        shade.addColorStop(0.5, 'rgba(7,8,13,0.25)');
+        shade.addColorStop(1, 'rgba(7,8,13,0.6)');
+        ctx.fillStyle = shade;
+        ctx.fillRect(0, 0, SCENE_W, SCENE_H);
+        drawEmbers(ctx, b, now, still);
+        return;
+    }
     const g = ctx.createLinearGradient(0, 0, 0, SCENE_H);
     g.addColorStop(0, b.sky[0]);
     g.addColorStop(0.55, '#0b0d14');
@@ -53,6 +84,10 @@ export function drawBackground(ctx, biome, now, still) {
     ctx.fillStyle = top; ctx.fillRect(0, 0, SCENE_W, SCENE_H);
     ctx.fillStyle = '#12141C'; ctx.fillRect(24, SCENE_H / 2 + 14, SCENE_W - 48, 1);
 
+    drawEmbers(ctx, b, now, still);
+}
+
+function drawEmbers(ctx, b, now, still) {
     for (let k = 0; k < 22; k++) {
         const x = (k * 97 + (still ? 0 : now / 60) * (0.3 + (k % 5) / 10)) % SCENE_W;
         const y = SCENE_H - ((k * 53 + (still ? 0 : now / 40) * (0.4 + (k % 3) / 6)) % SCENE_H);

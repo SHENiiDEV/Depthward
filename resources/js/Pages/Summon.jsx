@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { RARITY } from '../Components/HeroTile';
 import SummonReveal from '../Components/SummonReveal';
 import SummonStone from '../Components/landing/SummonStone';
+import { SummonScene } from '../Components/Scenes';
 import { Button } from '../Components/ui';
 import GameLayout from '../Layouts/GameLayout';
 import Icon, { Amount } from '../Components/Icon';
@@ -27,11 +28,13 @@ export default function Summon({ rates, pity, pityMax, freeAvailable, scrollPric
         <GameLayout>
             <Head title="Summon" />
             <h1 className="font-display text-2xl text-amber">Summon</h1>
-            <div className="relative mt-4 text-center">
-                <div style={cracking ? { filter: `drop-shadow(0 0 24px ${RARITY[cracking]})`, transition: 'filter .4s' } : undefined}>
+            <div className="relative mt-4 overflow-hidden rounded-2xl pb-4 pt-6 text-center">
+                <SummonScene className="absolute inset-0" />
+                <div className="absolute inset-0 bg-gradient-to-b from-bg/40 via-transparent to-bg/90" />
+                <div className="relative" style={cracking ? { filter: `drop-shadow(0 0 24px ${RARITY[cracking]})`, transition: 'filter .4s' } : undefined}>
                     <SummonStone hot={!!cracking} />
                 </div>
-                <p className="mt-2 text-sm text-muted">Guaranteed legendary in <b className="text-text">{pityMax - pity}</b> summons</p>
+                <p className="relative mt-2 text-sm text-muted">Guaranteed legendary in <b className="text-text">{pityMax - pity}</b> summons</p>
             </div>
             {errors.summon && <p role="alert" className="mt-3 text-center text-sm text-danger">{errors.summon}</p>}
             <div className="mt-4 grid grid-cols-2 gap-3">
