@@ -11,11 +11,6 @@ class PageController extends Controller
         return Inertia::render('Landing');
     }
 
-    public function camp()
-    {
-        return Inertia::render('Camp');
-    }
-
     public function legal(string $page)
     {
         abort_unless(in_array($page, ['terms', 'privacy', 'refund'], true), 404);

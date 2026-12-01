@@ -29,7 +29,10 @@ class HandleInertiaRequests extends Middleware
                 'email' => $user->email,
                 'verified' => $user->hasVerifiedEmail(),
             ] : null],
-            'flash' => ['status' => fn () => $request->session()->get('status')],
+            'flash' => [
+                'status' => fn () => $request->session()->get('status'),
+                'battle' => fn () => $request->session()->get('battle'),
+            ],
         ];
     }
 }

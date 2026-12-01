@@ -33,6 +33,10 @@ class RegisterController extends Controller
             'terms_version' => config('company.documents_version'),
         ]);
 
+        foreach (config('heroes.starter') as $slot => $key) {
+            $user->heroes()->create(['hero_key' => $key, 'slot' => $slot]);
+        }
+
         // Queued Welcome mail with the verification link.
         event(new Registered($user));
 

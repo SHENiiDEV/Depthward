@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Game;
+
+class Stats
+{
+    public static function heroUnit(string $key, int $level, int $stars, int $slot): array
+    {
+        [$name, $class, $faction, $rarity] = config("heroes.heroes.$key");
+        $base = config("heroes.classes.$class");
+        $m = config("heroes.rarity.$rarity.mult") * (1 + 0.10 * ($level - 1)) * (1 + 0.15 * $stars);
+
+        return [
+            'name' => $name, 'class' => $class, 'faction' => $faction, 'slot' => $slot,
+            'hp' => (int) round($base['hp'] * $m), 'atk' => (int) round($base['atk'] * $m), 'spd' => $base['spd'],
+        ];
+    }
+
+    public static function power(array $unit): int
+    {
+        return (int) round($unit['hp'] * 0.1 + $unit['atk'] * 2);
+    }
+
+    public static function squadPower(array $units): int
+    {
+        return array_sum(array_map(self::power(...), $units));
+    }
+
+    /** Faction bonus: 3 of a faction = +10% hp; 5 = +20% hp and +10% atk. */
+    public static function factionBonus(array $units): array
+    {
+        $counts = array_count_values(array_column($units, 'faction'));
+        $max = $counts ? max($counts) : 0;
+
+        return match (true) {
+            $max >= 5 => ['hp' => 0.20, 'atk' => 0.10],
+            $max >= 3 => ['hp' => 0.10, 'atk' => 0.0],
+            default => ['hp' => 0.0, 'atk' => 0.0],
+        };
+    }
+}
