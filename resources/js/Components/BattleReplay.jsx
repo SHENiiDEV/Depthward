@@ -1,3 +1,4 @@
+import { Link } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from './landing/hooks';
 import { Button } from './ui';
@@ -71,10 +72,24 @@ export default function BattleReplay({ log, onClose }) {
             {done ? (
                 <div className="mt-4 w-full max-w-[360px] rounded-2xl bg-surface p-4 text-center">
                     <p className={`font-display text-2xl ${win ? 'text-amber' : 'text-danger'}`}>{win ? 'Victory' : 'Defeat'}</p>
-                    {win ? <p className="text-sm text-muted">+{log.reward} gold</p> : (
-                        <p className="text-sm text-muted">{log.duration >= 60000 ? 'Time ran out — the defence holds.' : 'Your squad fell.'} Strengthen a hero, change formation, or farm earlier floors.</p>
+                    {win ? (
+                        <div className="text-sm text-muted">
+                            <p>+{log.reward} gold · +{log.exp} exp per hero</p>
+                            {log.drops.map((d, i) => <p key={i} className="text-amber">Dropped: {d.rarity} {d.slot} (+{d.value} {d.stat.toUpperCase()})</p>)}
+                            {log.boss && <p className="text-abyss-2">+1 rune</p>}
+                        </div>
+                    ) : (
+                        <div className="text-left text-sm">
+                            <p className="text-center text-muted">{log.duration >= 60000 ? 'Time ran out — the defence holds.' : 'Your squad fell.'} What now?</p>
+                            <div className="mt-3 grid gap-2">
+                                <Link href="/heroes" className="flex min-h-11 items-center justify-center rounded-lg bg-surface-2 no-underline">Strengthen a hero</Link>
+                                <Link href="/squad" className="flex min-h-11 items-center justify-center rounded-lg bg-surface-2 no-underline">Change formation</Link>
+                                <button className="min-h-11 rounded-lg bg-surface-2" onClick={onClose}>Farm earlier floors</button>
+                                <span className="flex min-h-11 items-center justify-center rounded-lg border border-surface-2 text-muted/50">Shop (coming soon)</span>
+                            </div>
+                        </div>
                     )}
-                    <Button className="mt-3 w-full" onClick={onClose}>Continue</Button>
+                    {win && <Button className="mt-3 w-full" onClick={onClose}>Continue</Button>}
                 </div>
             ) : <p className="mt-3 text-xs text-muted">Battle in progress…</p>}
         </div>

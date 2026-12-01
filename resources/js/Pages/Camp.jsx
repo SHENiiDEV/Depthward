@@ -2,14 +2,23 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Button } from '../Components/ui';
 import GameLayout from '../Layouts/GameLayout';
 
-export default function Camp({ depth, gold, squadPower, squadSize }) {
+export default function Camp({ depth, offline, squadPower, squadSize }) {
     const { auth } = usePage().props;
     return (
         <GameLayout>
             <Head title="Camp" />
+            {offline.gold > 0 && (
+                <div role="dialog" aria-modal="true" aria-label="While you were away" className="fixed inset-0 z-30 flex items-center justify-center bg-black/70 p-4">
+                    <div className="w-full max-w-sm rounded-2xl bg-surface p-6 text-center">
+                        <h2 className="font-display text-2xl text-amber">While you were away</h2>
+                        <p className="mt-2 text-sm text-muted">{Math.floor(offline.minutes / 60)}h {offline.minutes % 60}m of descent earned</p>
+                        <p className="my-4 text-3xl">🪙 {offline.gold}</p>
+                        <Button className="w-full" onClick={() => router.post('/offline/claim', {}, { preserveScroll: true })}>Collect</Button>
+                    </div>
+                </div>
+            )}
             <div className="flex items-center justify-between">
                 <h1 className="font-display text-2xl text-amber">Camp</h1>
-                <p className="text-sm text-muted">Gold <b className="text-text">{gold}</b></p>
             </div>
             <div className="mt-6 rounded-2xl bg-surface p-6 text-center">
                 <p className="text-sm text-muted">Current depth</p>

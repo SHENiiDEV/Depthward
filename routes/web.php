@@ -6,6 +6,8 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\ProgressController;
+use App\Http\Controllers\SummonController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PageController::class, 'home'])->name('home');
@@ -30,6 +32,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/heroes', [GameController::class, 'heroes'])->name('heroes');
     Route::get('/squad', [GameController::class, 'squad'])->name('squad');
     Route::post('/squad', [GameController::class, 'saveSquad']);
+    Route::post('/heroes/{hero}/level', [ProgressController::class, 'levelUp']);
+    Route::post('/heroes/{hero}/skill', [ProgressController::class, 'skillUp']);
+    Route::post('/items/{item}/equip', [ProgressController::class, 'equip']);
+    Route::post('/items/{item}/unequip', [ProgressController::class, 'unequip']);
+    Route::post('/offline/claim', [ProgressController::class, 'claimOffline']);
+    Route::get('/summon', [SummonController::class, 'show'])->name('summon');
+    Route::post('/summon', [SummonController::class, 'pull'])->middleware('throttle:30,1');
+    Route::post('/summon/scrolls', [SummonController::class, 'buyScrolls']);
     Route::get('/descent', [GameController::class, 'descent'])->name('descent');
     Route::post('/descent/fight', [GameController::class, 'fight'])->middleware('throttle:60,1');
     Route::get('/email/verify/{id}/{hash}', [VerifyEmailController::class, 'verify'])

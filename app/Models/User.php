@@ -27,11 +27,53 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(UserHero::class);
     }
 
+    public function items(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Item::class);
+    }
+
+    /** @return array{0:int,1:int} current energy and seconds already elapsed toward the next point */
+    public function energyState(): array
+    {
+        $max = config('progression.energy.max');
+        $per = config('progression.energy.seconds_per_point');
+        if ($this->energy >= $max) {
+            return [$max, 0];
+        }
+        $elapsed = max(0, now()->timestamp - ($this->energy_at?->timestamp ?? now()->timestamp));
+        $e = min($max, $this->energy + intdiv($elapsed, $per));
+
+        return [$e, $e >= $max ? 0 : $elapsed % $per];
+    }
+
+    public function spendEnergy(int $cost): bool
+    {
+        [$e, $rem] = $this->energyState();
+        if ($e < $cost) {
+            return false;
+        }
+        $this->forceFill(['energy' => $e - $cost, 'energy_at' => now()->subSeconds($rem)])->save();
+
+        return true;
+    }
+
+    /** Offline income waiting to be claimed. */
+    public function pendingIncome(): array
+    {
+        $cfg = config('progression.offline');
+        $minutes = min($cfg['cap_hours'] * 60, intdiv(max(0, now()->timestamp - ($this->income_at?->timestamp ?? now()->timestamp)), 60));
+        $gold = $minutes >= $cfg['min_minutes'] ? (int) floor($minutes * $this->depth * $cfg['gold_per_depth_per_min']) : 0;
+
+        return ['minutes' => $minutes, 'gold' => $gold];
+    }
+
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'date_of_birth' => 'date',
+            'energy_at' => 'datetime',
+            'income_at' => 'datetime',
             'terms_accepted_at' => 'datetime',
             'password' => 'hashed',
         ];

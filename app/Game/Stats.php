@@ -4,7 +4,7 @@ namespace App\Game;
 
 class Stats
 {
-    public static function heroUnit(string $key, int $level, int $stars, int $slot): array
+    public static function heroUnit(string $key, int $level, int $stars, int $slot, array $bonus = [], int $skill = 1): array
     {
         [$name, $class, $faction, $rarity] = config("heroes.heroes.$key");
         $base = config("heroes.classes.$class");
@@ -12,7 +12,8 @@ class Stats
 
         return [
             'name' => $name, 'class' => $class, 'faction' => $faction, 'slot' => $slot,
-            'hp' => (int) round($base['hp'] * $m), 'atk' => (int) round($base['atk'] * $m), 'spd' => $base['spd'],
+            'hp' => (int) round($base['hp'] * $m) + ($bonus['hp'] ?? 0), 'atk' => (int) round($base['atk'] * $m) + ($bonus['atk'] ?? 0),
+            'spd' => $base['spd'], 'skill' => $skill,
         ];
     }
 

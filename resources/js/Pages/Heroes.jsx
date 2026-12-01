@@ -1,11 +1,70 @@
-import { Head } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import HeroTile, { CLASS_LABEL } from '../Components/HeroTile';
+import { Button } from '../Components/ui';
 import GameLayout from '../Layouts/GameLayout';
 
-export default function Heroes({ heroes }) {
+const SLOTS = ['weapon', 'armor', 'helm', 'ring'];
+const post = (url, data = {}) => router.post(url, data, { preserveScroll: true, preserveState: true });
+
+function HeroPanel({ hero, inventory, res, onClose }) {
+    const have = Object.fromEntries(hero.items.map((i) => [i.slot, i]));
+    const canLevel = hero.exp >= hero.expNeeded && res.gold >= hero.levelCost;
+    return (
+        <div role="dialog" aria-modal="true" aria-label={hero.name} className="fixed inset-0 z-30 flex items-end justify-center bg-black/70 sm:items-center">
+            <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-surface p-5 sm:rounded-2xl">
+                <div className="flex items-start justify-between">
+                    <h2 className="font-display text-2xl text-amber">{hero.name}</h2>
+                    <button onClick={onClose} aria-label="Close" className="min-h-11 min-w-11 text-xl">✕</button>
+                </div>
+                <p className="text-sm text-muted">Lv {hero.level} · {'★'.repeat(hero.stars) || 'no stars'} · HP {hero.hp} · ATK {hero.atk} · Power {hero.power}</p>
+
+                <section className="mt-4">
+                    <h3 className="text-sm text-muted">Level — experience {hero.exp}/{hero.expNeeded}</h3>
+                    <div className="mt-1 h-2 rounded bg-surface-2"><div className="h-2 rounded bg-amber" style={{ width: `${Math.min(100, (hero.exp / hero.expNeeded) * 100)}%` }} /></div>
+                    <Button className="mt-2 w-full" disabled={!canLevel} onClick={() => post(`/heroes/${hero.id}/level`)}>Level up · 🪙 {hero.levelCost}</Button>
+                </section>
+
+                <section className="mt-4">
+                    <h3 className="text-sm text-muted">Ultimate skill — level {hero.skill}/5 (+{(hero.skill - 1) * 10}% ultimate damage)</h3>
+                    <Button variant="ghost" className="mt-2 w-full" disabled={hero.skill >= 5 || res.runes < hero.skillCost} onClick={() => post(`/heroes/${hero.id}/skill`)}>
+                        {hero.skill >= 5 ? 'Maxed' : `Upgrade · ᚱ ${hero.skillCost}`}
+                    </Button>
+                </section>
+
+                <section className="mt-4">
+                    <h3 className="text-sm text-muted">Equipment</h3>
+                    <div className="mt-2 grid grid-cols-2 gap-2">
+                        {SLOTS.map((slot) => (
+                            <div key={slot} className="rounded-lg bg-surface-2 p-2 text-sm">
+                                <p className="text-xs uppercase text-muted">{slot}</p>
+                                {have[slot] ? (
+                                    <>
+                                        <p>{have[slot].rarity} +{have[slot].value} {have[slot].stat.toUpperCase()}</p>
+                                        <button className="min-h-8 text-xs text-muted underline" onClick={() => post(`/items/${have[slot].id}/unequip`)}>Remove</button>
+                                    </>
+                                ) : <p className="text-muted">empty</p>}
+                                {inventory.filter((i) => i.slot === slot).map((i) => (
+                                    <button key={i.id} className="mt-1 block min-h-8 w-full rounded bg-surface px-2 text-left text-xs" onClick={() => post(`/items/${i.id}/equip`, { hero_id: hero.id })}>
+                                        Equip {i.rarity} +{i.value} {i.stat.toUpperCase()}
+                                    </button>
+                                ))}
+                            </div>
+                        ))}
+                    </div>
+                    <p className="mt-2 text-xs text-muted">Items drop from bosses (every 10th floor).</p>
+                </section>
+            </div>
+        </div>
+    );
+}
+
+export default function Heroes({ heroes, inventory }) {
+    const resources = usePage().props.resources;
     const [cls, setCls] = useState('all');
+    const [openId, setOpenId] = useState(null);
     const shown = heroes.filter((h) => cls === 'all' || h.class === cls);
+    const open = heroes.find((h) => h.id === openId);
     return (
         <GameLayout>
             <Head title="Heroes" />
@@ -15,7 +74,15 @@ export default function Heroes({ heroes }) {
                     <button key={c} onClick={() => setCls(c)} className={`min-h-11 rounded-full px-4 text-sm ${cls === c ? 'bg-amber text-bg' : 'bg-surface-2 text-muted'}`}>{c === 'all' ? 'All' : CLASS_LABEL[c]}</button>
                 ))}
             </div>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">{shown.map((h) => <HeroTile key={h.id} hero={h} />)}</div>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {shown.map((h) => (
+                    <button key={h.id} onClick={() => setOpenId(h.id)} className="text-left">
+                        <HeroTile hero={h} />
+                        {h.exp >= h.expNeeded && <span className="mt-1 block text-xs text-amber">● Ready to level up</span>}
+                    </button>
+                ))}
+            </div>
+            {open && <HeroPanel hero={open} inventory={inventory} res={resources} onClose={() => setOpenId(null)} />}
         </GameLayout>
     );
 }

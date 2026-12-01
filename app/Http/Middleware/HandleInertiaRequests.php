@@ -12,6 +12,7 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         $user = $request->user();
+        [$energy, $rem] = $user ? $user->energyState() : [0, 0];
 
         return [
             ...parent::share($request),
@@ -29,9 +30,15 @@ class HandleInertiaRequests extends Middleware
                 'email' => $user->email,
                 'verified' => $user->hasVerifiedEmail(),
             ] : null],
+            'resources' => $user ? [
+                'gold' => $user->gold, 'crystals' => $user->crystals, 'scrolls' => $user->scrolls, 'runes' => $user->runes,
+                'energy' => $energy, 'energyMax' => config('progression.energy.max'),
+                'nextEnergyIn' => $energy >= config('progression.energy.max') ? 0 : config('progression.energy.seconds_per_point') - $rem,
+            ] : null,
             'flash' => [
                 'status' => fn () => $request->session()->get('status'),
                 'battle' => fn () => $request->session()->get('battle'),
+                'summon' => fn () => $request->session()->get('summon'),
             ],
         ];
     }

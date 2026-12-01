@@ -1,14 +1,32 @@
-import { Link, router, usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
 
 const NAV = [
-    ['Camp', '/camp'], ['Heroes', '/heroes'], ['Descent', '/descent'], ['Summon', null], ['Shop', null],
+    ['Camp', '/camp'], ['Heroes', '/heroes'], ['Descent', '/descent'], ['Summon', '/summon'], ['Shop', null],
 ];
+
+function Energy({ r }) {
+    const [left, setLeft] = useState(r.nextEnergyIn);
+    useEffect(() => { setLeft(r.nextEnergyIn); const id = setInterval(() => setLeft((v) => Math.max(0, v - 1)), 1000); return () => clearInterval(id); }, [r.nextEnergyIn, r.energy]);
+    const m = String(Math.floor(left / 60)).padStart(2, '0'), s = String(left % 60).padStart(2, '0');
+    return <span title="Energy: +1 every 6 minutes">⚡ <b className="text-text">{r.energy}/{r.energyMax}</b>{left > 0 && <span className="ml-1 text-xs">+1 in {m}:{s}</span>}</span>;
+}
 
 export default function GameLayout({ children }) {
     const { url, props } = usePage();
     const path = url.split('?')[0];
+    const r = props.resources;
     return (
         <div className="mx-auto flex min-h-screen max-w-xl flex-col">
+            {r && (
+                <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-surface-2 bg-bg/95 px-4 py-2 text-sm text-muted backdrop-blur">
+                    <Energy r={r} />
+                    <span>🪙 <b className="text-text">{r.gold}</b></span>
+                    <span><span className="text-abyss-2">◆</span> <b className="text-text">{r.crystals}</b></span>
+                    <span>📜 <b className="text-text">{r.scrolls}</b></span>
+                    <span title="Runes">ᚱ <b className="text-text">{r.runes}</b></span>
+                </div>
+            )}
             {props.flash.status && <p className="m-3 rounded-lg bg-surface-2 p-3 text-sm">{props.flash.status}</p>}
             <main className="flex-1 px-4 pb-24 pt-4">{children}</main>
             <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-surface-2 bg-surface/95 backdrop-blur">

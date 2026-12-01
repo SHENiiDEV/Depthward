@@ -32,6 +32,7 @@ class RegisterController extends Controller
             'terms_accepted_at' => now(),
             'terms_version' => config('company.documents_version'),
         ]);
+        $user->forceFill(['energy_at' => now(), 'income_at' => now()])->save();
 
         foreach (config('heroes.starter') as $slot => $key) {
             $user->heroes()->create(['hero_key' => $key, 'slot' => $slot]);

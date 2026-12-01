@@ -62,7 +62,7 @@ class BattleSimulator
             $out[] = [
                 'id' => $side.$s['slot'], 'side' => $side, 'slot' => $s['slot'], 'name' => $s['name'], 'class' => $s['class'],
                 'faction' => $s['faction'], 'hp' => $hp, 'max' => $hp, 'atk' => $s['atk'] * (1 + $bonus['atk']),
-                'spd' => $s['spd'], 'rage' => 0, 'next' => 400 + $s['slot'] * 60 + (int) ($this->rand() * 200),
+                'spd' => $s['spd'], 'skill' => $s['skill'] ?? 1, 'rage' => 0, 'next' => 400 + $s['slot'] * 60 + (int) ($this->rand() * 200),
             ];
         }
 
@@ -123,6 +123,10 @@ class BattleSimulator
             $ult => ['mult' => $u['class'] === 'blade' ? 2.5 : 1.5, 'ids' => [$pool[(int) ($this->rand() * count($pool))]]],
             default => ['mult' => 1.0, 'ids' => [$pool[(int) ($this->rand() * count($pool))]]],
         };
+
+        if ($ult) { // skill level strengthens the ultimate
+            $targets['mult'] *= 1 + config('progression.skill.ult_bonus') * ($u['skill'] - 1);
+        }
 
         foreach ($targets['ids'] as $j) {
             $adv = config("heroes.advantage.{$u['faction']}") === $units[$j]['faction'] ? 1.25 : 1.0;

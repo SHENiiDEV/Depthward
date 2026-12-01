@@ -13,11 +13,12 @@ class GameTest extends TestCase
     private function player(): User
     {
         $u = User::factory()->create();
+        $u->forceFill(['energy_at' => now(), 'income_at' => now()])->save();
         foreach (config('heroes.starter') as $slot => $key) {
             $u->heroes()->create(['hero_key' => $key, 'slot' => $slot]);
         }
 
-        return $u;
+        return $u->fresh();
     }
 
     public function test_fight_advances_depth_and_cannot_skip_floors(): void
