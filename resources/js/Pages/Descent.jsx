@@ -1,6 +1,7 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import BattleReplay from '../Components/BattleReplay';
+import ModeTabs from '../Components/ModeTabs';
 import { Button } from '../Components/ui';
 import { money } from '../money';
 import GameLayout from '../Layouts/GameLayout';
@@ -20,6 +21,7 @@ export default function Descent({ offer, depth, next, floors, squadPower, squadS
     return (
         <GameLayout>
             <Head title="Descent" />
+            <ModeTabs />
             <h1 className="font-display text-2xl text-amber">Descent</h1>
             <p className="mt-1 text-sm text-muted">Squad power {squadPower} · {squadSize}/5 heroes · <Link href="/squad">Edit</Link></p>
             {offer && (

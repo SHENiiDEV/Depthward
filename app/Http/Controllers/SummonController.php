@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Game\QuestTracker;
 use App\Game\Summon;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -25,7 +26,10 @@ class SummonController extends Controller
     {
         $count = (int) $request->validate(['count' => ['required', 'in:1,10']])['count'];
 
-        return back()->with('summon', $summon->pull($request->user(), $count));
+        $results = $summon->pull($request->user(), $count);
+        app(QuestTracker::class)->bump($request->user(), 'summon');
+
+        return back()->with('summon', $results);
     }
 
     public function buyScrolls(Request $request)

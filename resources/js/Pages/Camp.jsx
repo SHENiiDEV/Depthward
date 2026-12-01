@@ -2,7 +2,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Button } from '../Components/ui';
 import GameLayout from '../Layouts/GameLayout';
 
-export default function Camp({ depth, offline, squadPower, squadSize }) {
+export default function Camp({ depth, offline, quests, squadPower, squadSize }) {
     const { auth } = usePage().props;
     return (
         <GameLayout>
@@ -30,6 +30,19 @@ export default function Camp({ depth, offline, squadPower, squadSize }) {
                 <p className="text-2xl">{squadPower} <span className="text-sm text-muted">· {squadSize}/5 heroes</span></p>
                 <Link href="/squad" className="text-sm">Edit squad</Link>
             </div>
+            <section className="mt-4 rounded-2xl bg-surface p-4">
+                <h2 className="font-display text-lg">Daily quests</h2>
+                <ul className="mt-2 space-y-2">
+                    {quests.map((q) => (
+                        <li key={q.key} className="flex items-center justify-between gap-2 text-sm">
+                            <span className={q.claimed ? 'text-muted line-through' : ''}>{q.name} <span className="text-xs text-muted">({q.progress}/{q.goal})</span></span>
+                            {q.claimed ? <span className="text-xs text-abyss-2">✓</span> : (
+                                <Button className="!min-h-9 !px-3 text-xs" disabled={q.progress < q.goal} onClick={() => router.post(`/quests/${q.key}/claim`, {}, { preserveScroll: true })}>{q.reward}</Button>
+                            )}
+                        </li>
+                    ))}
+                </ul>
+            </section>
             {!auth.user.verified && (
                 <p className="mt-4 rounded-lg bg-surface p-4 text-sm">
                     Confirm your email before your first purchase.{' '}

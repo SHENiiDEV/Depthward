@@ -66,7 +66,7 @@ export default function BattleReplay({ log, onClose }) {
     return (
         <div role="dialog" aria-modal="true" aria-label="Battle" className="fixed inset-0 z-30 flex flex-col items-center bg-bg p-3">
             <div className="flex w-full max-w-[360px] items-center justify-between py-2">
-                <p className="font-display text-lg">Floor {log.floor}{log.boss && <span className="ml-2 text-danger">Boss</span>}</p>
+                <p className="font-display text-lg">{log.title}{log.boss && <span className="ml-2 text-danger">Boss</span>}</p>
                 <div className="flex gap-2">
                     {premium && !done && <Button variant="ghost" className="!min-h-9 !px-4 text-sm" onClick={() => setSpeed(1000)}>Skip</Button>}
                     <Button variant="ghost" className="!min-h-9 !px-4 text-sm" onClick={() => setSpeed(speed === 1 ? 2 : 1)}>Speed ×{speed >= 1000 ? 'Skip' : speed}</Button>
@@ -78,12 +78,12 @@ export default function BattleReplay({ log, onClose }) {
                     <p className={`font-display text-2xl ${win ? 'text-amber' : 'text-danger'}`}>{win ? 'Victory' : 'Defeat'}</p>
                     {win ? (
                         <div className="text-sm text-muted">
-                            <p>+{log.reward} gold · +{log.exp} exp per hero</p>
-                            {log.drops.map((d, i) => <p key={i} className="text-amber">Dropped: {d.rarity} {d.slot} (+{d.value} {d.stat.toUpperCase()})</p>)}
-                            {log.boss && <p className="text-abyss-2">+1 rune</p>}
+                            {log.lines ? log.lines.map((l) => <p key={l}>{l}</p>) : <p>+{log.reward} gold · +{log.exp} exp per hero</p>}
+                            {(log.drops ?? []).map((d, i) => <p key={i} className="text-amber">Dropped: {d.rarity} {d.slot} (+{d.value} {d.stat.toUpperCase()})</p>)}
                         </div>
                     ) : (
                         <div className="text-left text-sm">
+                            {log.lines && log.lines.map((l) => <p key={l} className="text-center text-muted">{l}</p>)}
                             <p className="text-center text-muted">{log.duration >= 60000 ? 'Time ran out — the defence holds.' : 'Your squad fell.'} What now?</p>
                             <div className="mt-3 grid gap-2">
                                 <Link href="/heroes" className="flex min-h-11 items-center justify-center rounded-lg bg-surface-2 no-underline">Strengthen a hero</Link>

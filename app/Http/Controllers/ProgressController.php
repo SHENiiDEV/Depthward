@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Game\QuestTracker;
 use App\Models\Item;
 use App\Models\UserHero;
 use Illuminate\Http\Request;
@@ -35,6 +36,8 @@ class ProgressController extends Controller
             $user->decrement('gold', $h->levelCost());
             $h->update(['exp' => $h->exp - $h->expNeeded(), 'level' => $h->level + 1]);
         });
+
+        app(QuestTracker::class)->bump($request->user(), 'level_up');
 
         return back()->with('status', 'Hero leveled up.');
     }

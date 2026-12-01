@@ -3,11 +3,13 @@
 namespace App\Models;
 
 use App\Mail\PasswordResetMail;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Mail\WelcomeMail;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Mail;
@@ -22,19 +24,35 @@ class User extends Authenticatable implements MustVerifyEmail
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    public function heroes(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function heroes(): HasMany
     {
         return $this->hasMany(UserHero::class);
     }
 
-    public function orders(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
     }
 
-    public function items(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function items(): HasMany
     {
         return $this->hasMany(Item::class);
+    }
+
+    /** Attempts left today in a daily-limited mode ('arena' or 'expedition'). */
+    public function dailyAttemptsLeft(string $mode): int
+    {
+        $day = $this->{$mode.'_day'};
+        $used = $day?->isToday() ? $this->{$mode.'_used'} : 0;
+
+        return max(0, config("modes.$mode.attempts") - $used);
+    }
+
+    public function useDailyAttempt(string $mode): void
+    {
+        $day = $this->{$mode.'_day'};
+        $used = $day?->isToday() ? $this->{$mode.'_used'} : 0;
+        $this->forceFill([$mode.'_day' => today(), $mode.'_used' => $used + 1])->save();
     }
 
     public function isPremium(): bool
@@ -92,6 +110,8 @@ class User extends Authenticatable implements MustVerifyEmail
             'energy_at' => 'datetime',
             'income_at' => 'datetime',
             'premium_until' => 'datetime',
+            'arena_day' => 'date',
+            'expedition_day' => 'date',
             'daily_claimed_at' => 'datetime',
             'offer_dismissed_at' => 'datetime',
             'terms_accepted_at' => 'datetime',
@@ -102,7 +122,7 @@ class User extends Authenticatable implements MustVerifyEmail
     /** Verification link is sent inside the queued Welcome mail. */
     public function sendEmailVerificationNotification(): void
     {
-        Mail::to($this)->send(new \App\Mail\WelcomeMail($this));
+        Mail::to($this)->send(new WelcomeMail($this));
     }
 
     public function sendPasswordResetNotification($token): void

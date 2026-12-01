@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Game\QuestTracker;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -34,6 +35,13 @@ class HandleInertiaRequests extends Middleware
                 'gold' => $user->gold, 'crystals' => $user->crystals, 'scrolls' => $user->scrolls, 'runes' => $user->runes,
                 'energy' => $energy, 'energyMax' => $user->energyMax(), 'premium' => $user->isPremium(),
                 'nextEnergyIn' => $energy >= $user->energyMax() ? 0 : config('progression.energy.seconds_per_point') - $rem,
+            ] : null,
+            // Red dots only where an action is available right now.
+            'badges' => $user ? [
+                'camp' => app(QuestTracker::class)->claimableCount($user) > 0,
+                'heroes' => $user->heroes()->get()->contains(fn ($h) => $h->exp >= $h->expNeeded() && $user->gold >= $h->levelCost()),
+                'summon' => ! $user->free_summon_used || $user->scrolls >= 10,
+                'descent' => $user->depth > 0 && ($user->dailyAttemptsLeft('arena') > 0 || $user->dailyAttemptsLeft('expedition') > 0),
             ] : null,
             'flash' => [
                 'status' => fn () => $request->session()->get('status'),

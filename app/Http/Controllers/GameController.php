@@ -4,9 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Game\FightService;
 use App\Game\FloorGenerator;
+use App\Game\QuestTracker;
 use App\Game\Stats;
-use App\Models\Item;
-use App\Models\UserHero;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -25,7 +24,7 @@ class GameController extends Controller
         $units = $this->squadUnits($request);
 
         return Inertia::render('Camp', [
-            'depth' => $user->depth, 'offline' => $user->pendingIncome(), 'squadPower' => Stats::squadPower($units), 'squadSize' => count($units),
+            'depth' => $user->depth, 'offline' => $user->pendingIncome(), 'quests' => app(QuestTracker::class)->today($user), 'squadPower' => Stats::squadPower($units), 'squadSize' => count($units),
         ]);
     }
 

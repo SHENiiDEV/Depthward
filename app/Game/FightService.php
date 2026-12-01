@@ -35,7 +35,6 @@ class FightService
             $user->heroes()->whereNotNull('slot')->increment('exp', $exp);
             if (FloorGenerator::isBoss($floor)) {
                 $drops[] = Item::drop($user, $floor)->only('slot', 'rarity', 'stat', 'value');
-                $user->increment('runes'); // temporary rune source until the Tower of Trials
             }
             if ($floor === $user->depth + 1) {
                 $user->forceFill(['depth' => $floor]);
@@ -45,6 +44,8 @@ class FightService
             $user->forceFill(['defeats_streak' => $user->defeats_streak + 1])->save();
         }
 
-        return $log + ['floor' => $floor, 'reward' => $reward, 'exp' => $exp, 'drops' => $drops, 'boss' => FloorGenerator::isBoss($floor)];
+        app(QuestTracker::class)->bump($user, 'descent_wins', $log['winner'] === 'attacker' ? 1 : 0);
+
+        return $log + ['title' => "Floor $floor", 'floor' => $floor, 'reward' => $reward, 'exp' => $exp, 'drops' => $drops, 'boss' => FloorGenerator::isBoss($floor)];
     }
 }

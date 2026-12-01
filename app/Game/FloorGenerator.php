@@ -6,6 +6,9 @@ class FloorGenerator
 {
     public const BASE_POWER = 1.0; // P0 multiplier on class base stats
 
+    /** Keeps stats inside integer range on absurdly deep floors (1.07^n overflows near n = 570). */
+    public const MAX_STAT = 1_000_000_000_000_000;
+
     /** Strength growth: P(n) = P0 * 1.07^n * (1 + 0.5 * floor(n/50)). */
     public static function scale(int $n): float
     {
@@ -36,13 +39,13 @@ class FloorGenerator
             [$name, $faction] = $biome[$class];
             $units[] = [
                 'name' => $name, 'class' => $class, 'faction' => $faction, 'slot' => $slot,
-                'hp' => (int) round($base['hp'] * $k), 'atk' => (int) round($base['atk'] * $k), 'spd' => $base['spd'],
+                'hp' => (int) min(self::MAX_STAT, round($base['hp'] * $k)), 'atk' => (int) min(self::MAX_STAT, round($base['atk'] * $k)), 'spd' => $base['spd'],
             ];
         }
 
         if (self::isBoss($n)) {
             $units[1] = [...$units[1], 'name' => 'Boss: '.$biome['guardian'][0], 'class' => 'guardian',
-                'hp' => (int) round($units[1]['hp'] * 3), 'atk' => (int) round($units[1]['atk'] * 1.5), 'spd' => 80];
+                'hp' => (int) min(self::MAX_STAT, $units[1]['hp'] * 3), 'atk' => (int) min(self::MAX_STAT, round($units[1]['atk'] * 1.5)), 'spd' => 80];
         }
 
         return $units;

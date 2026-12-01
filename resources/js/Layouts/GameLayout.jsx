@@ -34,7 +34,10 @@ export default function GameLayout({ children }) {
                     {NAV.map(([label, href]) => (
                         <li key={label} className="flex-1">
                             {href ? (
-                                <Link href={href} className={`flex min-h-14 items-center justify-center text-sm no-underline ${path === href ? 'font-semibold text-amber' : 'text-muted'}`}>{label}</Link>
+                                <Link href={href} className={`relative flex min-h-14 items-center justify-center text-sm no-underline ${path === href ? 'font-semibold text-amber' : 'text-muted'}`}>
+                                    {label}
+                                    {props.badges?.[label.toLowerCase()] && <span aria-label="Action available" className="absolute right-1/4 top-3 size-2 rounded-full bg-danger" />}
+                                </Link>
                             ) : (
                                 <span title="Coming soon" className="flex min-h-14 items-center justify-center text-sm text-muted/40">{label}</span>
                             )}
