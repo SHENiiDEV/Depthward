@@ -1,23 +1,163 @@
-import { Head, Link, usePage } from '@inertiajs/react';
-import { Footer } from '../Components/ui';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useEffect, useRef, useState } from 'react';
+import BattleCanvas from '../Components/landing/BattleCanvas';
+import BossEyes from '../Components/landing/BossEyes';
+import FogCanvas from '../Components/landing/FogCanvas';
+import HeroCard from '../Components/landing/HeroCard';
+import SummonStone from '../Components/landing/SummonStone';
+import { useIsMobile, useReducedMotion } from '../Components/landing/hooks';
+import { Footer, inputClass } from '../Components/ui';
 
-// Stage 1 placeholder: the scroll-driven landing is built in stage 2.
+gsap.registerPlugin(ScrollTrigger);
+
+// Landing copy lives in one object so more languages can be added later.
+const copy = {
+    tagline: 'There is no bottom. How deep will you go?',
+    cta: 'Play free',
+    theses: [
+        ['Endless depth', 'Floors are generated forever. Every 10th has a boss, every 50th a new layer.'],
+        ['A squad of five', 'Build a 2×3 formation and chase faction synergies.'],
+        ['Battles in a minute', 'Heroes fight on their own. Your decisions come before the clash.'],
+    ],
+    modes: [
+        ['Descent', 'The endless main mode.'],
+        ['Tower of Trials', 'Fixed rules, no energy, until your first defeat.'],
+        ['Arena', 'Face AI rivals and climb an endless ladder of leagues.'],
+        ['Events', 'Two-week mini-descents with an exclusive hero.'],
+    ],
+};
+
+const heroes = [
+    { name: 'Varyn', cls: 'Guardian', faction: 'Order', rarity: 'Rare' },
+    { name: 'Kaelith', cls: 'Blade', faction: 'Exiles', rarity: 'Epic' },
+    { name: 'Orsa', cls: 'Marksman', faction: 'Ashen', rarity: 'Common' },
+    { name: 'Mirel', cls: 'Mage', faction: 'Deepborn', rarity: 'Legendary' },
+    { name: 'Thane', cls: 'Warden', faction: 'Order', rarity: 'Epic' },
+    { name: 'Ysolt', cls: 'Mage', faction: 'Ashen', rarity: 'Rare' },
+];
+
 export default function Landing() {
     const { auth } = usePage().props;
+    const root = useRef(null);
+    const depthEl = useRef(null);
+    const still = useReducedMotion();
+    const mobile = useIsMobile();
+    const [fx, setFx] = useState(false);
+    const [hot, setHot] = useState(false);
+    const playHref = auth.user ? '/camp' : '/register';
+    const login = useForm({ email: '', password: '' });
+
+    // Heavy background loads after the text and button have rendered.
+    useEffect(() => {
+        if (still || mobile) return setFx(false);
+        const id = setTimeout(() => setFx(true), 400);
+        return () => clearTimeout(id);
+    }, [still, mobile]);
+
+    useEffect(() => {
+        if (still) return;
+        const ctx = gsap.context(() => {
+            ScrollTrigger.create({
+                trigger: root.current, start: 'top top', end: 'bottom bottom',
+                onUpdate: (s) => { if (depthEl.current) depthEl.current.textContent = Math.round(s.progress * 300); },
+            });
+            gsap.utils.toArray('[data-fade]').forEach((el) =>
+                gsap.from(el, { opacity: 0, y: 40, duration: 0.8, scrollTrigger: { trigger: el, start: 'top 85%' } }));
+            // Rock layers: lighter on phones.
+            gsap.utils.toArray('[data-layer]').forEach((el) =>
+                gsap.to(el, { y: (mobile ? 0.4 : 1) * -Number(el.dataset.layer), ease: 'none',
+                    scrollTrigger: { trigger: '#descent', start: 'top bottom', end: 'bottom top', scrub: true } }));
+            gsap.to('[data-darken]', { opacity: 1, ease: 'none',
+                scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: true } });
+        }, root);
+        return () => ctx.revert();
+    }, [still, mobile]);
+
     return (
-        <>
+        <div ref={root} className="relative">
             <Head title="There is no bottom" />
-            <div className="flex min-h-screen flex-col">
-                <main className="flex flex-1 flex-col items-center justify-center px-4 text-center">
-                    <h1 className="font-display text-5xl font-bold text-amber sm:text-7xl">Depthward</h1>
-                    <p className="mt-4 text-lg text-muted">There is no bottom. How deep will you go?</p>
-                    <Link href={auth.user ? '/camp' : '/register'} className="mt-8 inline-flex min-h-11 items-center rounded-lg bg-amber px-8 font-semibold text-bg no-underline">
-                        Play free
-                    </Link>
-                    {!auth.user && <Link href="/login" className="mt-4 text-sm">I already have an account</Link>}
-                </main>
-                <Footer />
-            </div>
-        </>
+            {/* Static fallback bg for phones / reduced motion; canvas fog on capable devices. */}
+            <div aria-hidden className="fixed inset-0 -z-20 bg-[radial-gradient(ellipse_at_top,#1a1440,#07080D_65%)]" />
+            <div aria-hidden data-darken className="pointer-events-none fixed inset-0 -z-10 bg-black opacity-0" style={{ opacity: still ? 0.5 : undefined }} />
+            {fx && <FogCanvas />}
+
+            <header className="fixed inset-x-0 top-0 z-20 flex items-center justify-between bg-bg/70 px-4 py-3 backdrop-blur">
+                <Link href="/" className="font-display text-xl font-bold text-amber no-underline">Depthward</Link>
+                <div className="flex items-center gap-4">
+                    <span className="text-sm text-muted" aria-live="off">Depth <b ref={depthEl} className="text-text">0</b></span>
+                    <Link href={playHref} className="inline-flex min-h-11 items-center rounded-lg bg-amber px-5 font-semibold text-bg no-underline">{copy.cta}</Link>
+                </div>
+            </header>
+
+            <main>
+                <section className="flex min-h-screen flex-col items-center justify-center px-4 text-center">
+                    <h1 className="font-display text-5xl font-bold text-amber sm:text-8xl">Depthward</h1>
+                    <p className="mt-4 max-w-md text-lg text-muted">{copy.tagline}</p>
+                    <Link href={playHref} className="mt-8 inline-flex min-h-11 items-center rounded-lg bg-amber px-10 text-lg font-semibold text-bg no-underline">{copy.cta}</Link>
+                    <p className="mt-10 text-sm text-muted">Scroll to descend ↓</p>
+                </section>
+
+                <section id="descent" className="relative overflow-hidden px-4 py-24">
+                    <div aria-hidden data-layer="120" className="absolute -left-10 top-10 h-72 w-72 rounded-full bg-abyss-1/10 blur-3xl" />
+                    <div aria-hidden data-layer="220" className="absolute -right-10 top-1/2 h-80 w-80 rounded-full bg-abyss-2/10 blur-3xl" />
+                    <div className="relative mx-auto grid max-w-5xl gap-6 md:grid-cols-3">
+                        {copy.theses.map(([t, d]) => (
+                            <div key={t} data-fade className="rounded-2xl bg-surface/80 p-6">
+                                <h2 className="font-display text-2xl text-amber">{t}</h2>
+                                <p className="mt-2 text-muted">{d}</p>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+
+                <section className="py-20">
+                    <h2 data-fade className="mb-8 text-center font-display text-3xl">Heroes</h2>
+                    <div className="flex snap-x gap-5 overflow-x-auto px-6 pb-6 md:justify-center">
+                        {heroes.map((h) => <HeroCard key={h.name} hero={h} still={still || mobile} />)}
+                    </div>
+                    <p className="mt-2 text-center text-xs text-muted">Placeholder cards — final hero art comes later.</p>
+                </section>
+
+                <section className="mx-auto max-w-3xl px-4 py-20">
+                    <h2 data-fade className="mb-6 text-center font-display text-3xl">Battle in a minute</h2>
+                    <BattleCanvas still={still} />
+                </section>
+
+                <section className="mx-auto max-w-5xl px-4 py-20">
+                    <h2 data-fade className="mb-8 text-center font-display text-3xl">Modes</h2>
+                    <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+                        {copy.modes.map(([t, d]) => (
+                            <div key={t} tabIndex={0} className="group min-h-40 rounded-2xl bg-surface p-5 transition-all duration-200 hover:bg-surface-2 focus:bg-surface-2">
+                                <h3 className="font-display text-xl">{t}</h3>
+                                <p className="mt-2 max-h-0 overflow-hidden text-sm text-muted opacity-0 transition-all duration-300 group-hover:max-h-32 group-hover:opacity-100 group-focus:max-h-32 group-focus:opacity-100 max-md:max-h-32 max-md:opacity-100">{d}</p>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+
+                <section className="bg-black/60 px-4 py-28 text-center">
+                    <BossEyes still={still || mobile} />
+                    <h2 data-fade className="mt-6 font-display text-3xl text-muted">There is no bottom.</h2>
+                </section>
+
+                <section className="px-4 py-24 text-center">
+                    <SummonStone hot={hot} />
+                    <Link href={playHref} onMouseEnter={() => setHot(true)} onMouseLeave={() => setHot(false)} onFocus={() => setHot(true)} onBlur={() => setHot(false)}
+                        className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-amber px-10 text-lg font-semibold text-bg no-underline">{copy.cta}</Link>
+                    {!auth.user && (
+                        <form onSubmit={(e) => { e.preventDefault(); login.post('/login'); }} className="mx-auto mt-10 max-w-sm space-y-3 text-left">
+                            <p className="text-center text-sm text-muted">Already playing? Log in</p>
+                            <input type="email" aria-label="Email" placeholder="Email" className={inputClass} value={login.data.email} onChange={(e) => login.setData('email', e.target.value)} />
+                            <input type="password" aria-label="Password" placeholder="Password" className={inputClass} value={login.data.password} onChange={(e) => login.setData('password', e.target.value)} />
+                            {login.errors.email && <p role="alert" className="text-sm text-danger">{login.errors.email}</p>}
+                            <button disabled={login.processing} className="min-h-11 w-full rounded-lg border border-surface-2 font-semibold hover:bg-surface-2">Log in</button>
+                        </form>
+                    )}
+                </section>
+            </main>
+            <Footer />
+        </div>
     );
 }
