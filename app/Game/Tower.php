@@ -25,7 +25,7 @@ class Tower
         return array_map(fn (array $u) => [
             ...$u, 'hp' => (int) min(FloorGenerator::MAX_STAT, round($u['hp'] * $rule['hp'])), 'atk' => (int) min(FloorGenerator::MAX_STAT, round($u['atk'] * $rule['atk'])),
             'spd' => (int) round($u['spd'] * $rule['spd']),
-        ], FloorGenerator::enemies(max(1, $floor * 2)));
+        ], FloorGenerator::enemies(max(1, $floor * 2), withWall: false));
     }
 
     /**

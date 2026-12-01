@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Game\Economy;
 use App\Models\Item;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -44,15 +45,16 @@ class ProgressionTest extends TestCase
     {
         $u = $this->player(['depth' => 10, 'gold' => 0]);
         $this->travel(2)->hours();
-        $this->assertSame(['minutes' => 120, 'gold' => 1200], $u->fresh()->pendingIncome());
+        $this->assertSame(['minutes' => 120, 'gold' => (int) floor(120 * Economy::offlineGoldPerMinute(10))], $u->fresh()->pendingIncome());
 
         $this->travel(20)->hours();
         $this->assertSame(480, $u->fresh()->pendingIncome()['minutes']); // 8h cap
 
         $this->actingAs($u)->post('/offline/claim');
-        $this->assertSame(4800, $u->fresh()->gold);
+        $capped = (int) floor(480 * Economy::offlineGoldPerMinute(10));
+        $this->assertSame($capped, $u->fresh()->gold);
         $this->actingAs($u)->post('/offline/claim');
-        $this->assertSame(4800, $u->fresh()->gold);
+        $this->assertSame($capped, $u->fresh()->gold);
     }
 
     public function test_first_summon_is_free_and_epic(): void
@@ -104,13 +106,13 @@ class ProgressionTest extends TestCase
         $u = $this->player(['gold' => 0]);
         $h = $u->heroes()->first();
         $this->actingAs($u)->post("/heroes/{$h->id}/level")->assertSessionHasErrors('level');
-        $h->update(['exp' => 50]);
+        $h->update(['exp' => Economy::expNeeded(1)]);
         $this->actingAs($u)->post("/heroes/{$h->id}/level")->assertSessionHasErrors('level'); // no gold
         $u->forceFill(['gold' => 100])->save();
         $this->actingAs($u)->post("/heroes/{$h->id}/level")->assertSessionHasNoErrors();
         $this->assertSame(2, $h->fresh()->level);
         $this->assertSame(0, $h->fresh()->exp);
-        $this->assertSame(70, $u->fresh()->gold);
+        $this->assertSame(100 - Economy::levelCost(1), $u->fresh()->gold);
     }
 
     public function test_skill_up_spends_runes(): void

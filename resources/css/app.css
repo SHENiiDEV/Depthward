@@ -30,3 +30,25 @@ body {
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* --- Summon stone --- */
+@keyframes summon-shake {
+    0%, 100% { transform: translate(0, 0) rotate(0); }
+    20% { transform: translate(-3px, 1px) rotate(-1.5deg); }
+    40% { transform: translate(3px, -1px) rotate(1.5deg); }
+    60% { transform: translate(-4px, 0) rotate(-2deg); }
+    80% { transform: translate(4px, 1px) rotate(2deg); }
+}
+@keyframes summon-crack { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes summon-burst { to { transform: scale(1.6); opacity: 0; filter: blur(6px); } }
+@keyframes summon-flash { from { transform: scale(0.2); opacity: 1; } to { transform: scale(3); opacity: 0; } }
+@keyframes summon-card { from { transform: rotateY(90deg) translateY(12px); opacity: 0; } to { transform: rotateY(0) translateY(0); opacity: 1; } }
+.summon-shake { animation: summon-shake 0.35s ease-in-out infinite; }
+.summon-crack { stroke-dasharray: 1; stroke-dashoffset: 1; animation: summon-crack 1.2s ease-in forwards; }
+.summon-burst { animation: summon-burst 0.5s ease-out forwards; }
+.summon-flash { position: absolute; inset: -40%; border-radius: 9999px; animation: summon-flash 0.6s ease-out forwards; pointer-events: none; }
+.summon-card { animation: summon-card 0.35s ease-out both; }
+
+/* Screen change: short fade so navigation feels responsive (200-250 ms). */
+@keyframes screen-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.screen-in { animation: screen-in 0.22s ease-out; }

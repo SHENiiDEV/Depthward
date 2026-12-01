@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Game\Economy;
 use App\Mail\PasswordResetMail;
 use App\Mail\WelcomeMail;
 use Database\Factories\UserFactory;
@@ -122,7 +123,7 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         $cfg = config('progression.offline');
         $minutes = min($cfg['cap_hours'] * 60, intdiv(max(0, now()->timestamp - ($this->income_at?->timestamp ?? now()->timestamp)), 60));
-        $gold = $minutes >= $cfg['min_minutes'] ? (int) floor($minutes * $this->depth * $cfg['gold_per_depth_per_min'] * (1 + $this->abyssBonus('gold'))) : 0;
+        $gold = $minutes >= $cfg['min_minutes'] ? (int) floor($minutes * Economy::offlineGoldPerMinute($this->depth) * (1 + $this->abyssBonus('gold'))) : 0;
 
         return ['minutes' => $minutes, 'gold' => $gold];
     }

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Game\Economy;
 use App\Game\HeroCatalog;
 use App\Game\Stats;
 use Illuminate\Database\Eloquent\Model;
@@ -24,12 +25,12 @@ class UserHero extends Model
 
     public function expNeeded(): int
     {
-        return 50 * $this->level;
+        return Economy::expNeeded($this->level);
     }
 
     public function levelCost(): int
     {
-        return 30 * $this->level;
+        return Economy::levelCost($this->level);
     }
 
     public function skillCost(): int

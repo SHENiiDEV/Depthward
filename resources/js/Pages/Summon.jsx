@@ -1,17 +1,15 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { RARITY } from '../Components/HeroTile';
+import SummonReveal from '../Components/SummonReveal';
 import SummonStone from '../Components/landing/SummonStone';
-import { useReducedMotion } from '../Components/landing/hooks';
 import { Button } from '../Components/ui';
 import GameLayout from '../Layouts/GameLayout';
 
 const ORDER = ['legendary', 'epic', 'rare', 'common'];
-const best = (r) => ORDER.find((x) => r.some((h) => h.rarity === x));
 
 export default function Summon({ rates, pity, pityMax, freeAvailable, scrollPrice }) {
     const { resources, errors } = usePage().props;
-    const still = useReducedMotion();
     const [results, setResults] = useState(null);
     const [cracking, setCracking] = useState(false);
 
@@ -20,9 +18,7 @@ export default function Summon({ rates, pity, pityMax, freeAvailable, scrollPric
         onSuccess: (page) => {
             const r = page.props.flash.summon;
             if (!r) return;
-            // Crack colour hints at the rarity before the reveal.
-            setCracking(best(r));
-            setTimeout(() => { setCracking(false); setResults(r); }, still ? 0 : 1200);
+            setResults(r);
         },
     });
 
@@ -62,21 +58,7 @@ export default function Summon({ rates, pity, pityMax, freeAvailable, scrollPric
                 </Button>
             </section>
 
-            {results && (
-                <div role="dialog" aria-modal="true" aria-label="Summon results" className="fixed inset-0 z-30 flex flex-col items-center justify-center bg-bg/95 p-4">
-                    <div className={`grid w-full max-w-md gap-2 ${results.length > 1 ? 'grid-cols-2 sm:grid-cols-5' : 'grid-cols-1 max-w-[200px]'}`}>
-                        {results.map((h, i) => (
-                            <div key={i} className="rounded-xl bg-surface p-3 text-center" style={{ border: `1px solid ${RARITY[h.rarity]}`, boxShadow: `0 0 18px ${RARITY[h.rarity]}55` }}>
-                                <p className="font-display text-3xl" style={{ color: RARITY[h.rarity] }}>{h.name[0]}</p>
-                                <p className="text-sm font-semibold">{h.name}</p>
-                                <p className="text-xs capitalize text-muted">{h.rarity}</p>
-                                <p className="text-xs text-amber">{h.new ? 'NEW' : h.gold ? `+${h.gold} gold` : '+★'}</p>
-                            </div>
-                        ))}
-                    </div>
-                    <Button className="mt-6" onClick={() => setResults(null)}>Continue</Button>
-                </div>
-            )}
+            {results && <SummonReveal results={results} onClose={() => setResults(null)} />}
         </GameLayout>
     );
 }

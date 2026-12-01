@@ -32,14 +32,14 @@ return [
     'expedition' => [
         'attempts' => 3,
         'enemy_ratio' => 0.8,   // enemy floor = 80% of your depth
-        // ISO weekday => reward. Amounts scale with depth where noted.
+        // ISO weekday => reward. *_fights = worth that many won descent fights at your depth.
         'days' => [
-            1 => ['name' => 'Gold Mines', 'text' => 'Gold', 'gold_per_depth' => 60],
-            2 => ['name' => 'Training Grounds', 'text' => 'Experience for squad heroes', 'exp_per_depth' => 30],
+            1 => ['name' => 'Gold Mines', 'text' => 'Gold', 'gold_fights' => 8],
+            2 => ['name' => 'Training Grounds', 'text' => 'Experience for squad heroes', 'exp_fights' => 5],
             3 => ['name' => 'Rune Vault', 'text' => 'Runes', 'runes' => 2],
             4 => ['name' => 'Scroll Archive', 'text' => 'Summon scrolls', 'scrolls' => 2],
             5 => ['name' => 'Crystal Caves', 'text' => 'Crystals', 'crystals' => 40],
-            6 => ['name' => 'Spoils Market', 'text' => 'Gold and experience', 'gold_per_depth' => 40, 'exp_per_depth' => 15],
+            6 => ['name' => 'Spoils Market', 'text' => 'Gold and experience', 'gold_fights' => 5, 'exp_fights' => 3],
             7 => ['name' => 'Boss Armory', 'text' => 'An equipment drop and a rune', 'item' => true, 'runes' => 1],
         ],
     ],

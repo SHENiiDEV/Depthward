@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from './landing/hooks';
 import { Button } from './ui';
+import { sfx } from '../sound';
 
 const W = 360, H = 460;
 const COL = { guardian: '#4C8DFF', blade: '#E5484D', marksman: '#E8B45A', mage: '#A855F7', warden: '#22D3EE' };
@@ -30,8 +31,8 @@ export default function BattleReplay({ log, onClose }) {
                 if (e.k === 'die') { d.dead = true; continue; }
                 d.hp = e.hp;
                 floats.push({ x: d.x, y: d.y - 30, v: e.k === 'heal' ? `+${e.v}` : `-${e.v}`, heal: e.k === 'heal', life: 1 });
-                if (e.k === 'atk') { st[e.s].lunge = 1; d.flash = 1; }
-                if (e.ult) ult = 1;
+                if (e.k === 'atk') { st[e.s].lunge = 1; d.flash = 1; if (speedRef.current < 100) sfx.hit(); }
+                if (e.ult) { if (ult <= 0) sfx.ult(); ult = 1; }
             }
             ctx.fillStyle = '#07080D'; ctx.fillRect(0, 0, W, H);
             ctx.fillStyle = '#12141C'; ctx.fillRect(0, H / 2 - 1, W, 2);
@@ -55,7 +56,7 @@ export default function BattleReplay({ log, onClose }) {
             }
             ctx.globalAlpha = 1;
             if (ult > 0 && !still) { ctx.fillStyle = `rgba(0,0,0,${ult * 0.5})`; ctx.fillRect(0, 0, W, H); ult -= 0.04; }
-            if (finished) { setDone(true); return; }
+            if (finished) { setDone(true); (log.winner === 'attacker' ? sfx.victory : sfx.defeat)(); return; }
             raf = requestAnimationFrame(frame);
         };
         raf = requestAnimationFrame(frame);
@@ -66,7 +67,7 @@ export default function BattleReplay({ log, onClose }) {
     return (
         <div role="dialog" aria-modal="true" aria-label="Battle" className="fixed inset-0 z-30 flex flex-col items-center bg-bg p-3">
             <div className="flex w-full max-w-[360px] items-center justify-between py-2">
-                <p className="font-display text-lg">{log.title}{log.boss && <span className="ml-2 text-danger">Boss</span>}</p>
+                <p className="font-display text-lg">{log.title}{log.wall ? <span className="ml-2 text-danger">Wall</span> : log.boss && <span className="ml-2 text-danger">Boss</span>}</p>
                 <div className="flex gap-2">
                     {premium && !done && <Button variant="ghost" className="!min-h-9 !px-4 text-sm" onClick={() => setSpeed(1000)}>Skip</Button>}
                     <Button variant="ghost" className="!min-h-9 !px-4 text-sm" onClick={() => setSpeed(speed === 1 ? 2 : 1)}>Speed ×{speed >= 1000 ? 'Skip' : speed}</Button>
@@ -84,12 +85,12 @@ export default function BattleReplay({ log, onClose }) {
                     ) : (
                         <div className="text-left text-sm">
                             {log.lines && log.lines.map((l) => <p key={l} className="text-center text-muted">{l}</p>)}
-                            <p className="text-center text-muted">{log.duration >= 60000 ? 'Time ran out — the defence holds.' : 'Your squad fell.'} What now?</p>
+                            <p className="text-center text-muted">{log.reason ?? (log.duration >= 60000 ? 'Time ran out — the defence holds.' : 'Your squad fell.')} What now?</p>
                             <div className="mt-3 grid gap-2">
                                 <Link href="/heroes" className="flex min-h-11 items-center justify-center rounded-lg bg-surface-2 no-underline">Strengthen a hero</Link>
                                 <Link href="/squad" className="flex min-h-11 items-center justify-center rounded-lg bg-surface-2 no-underline">Change formation</Link>
                                 <button className="min-h-11 rounded-lg bg-surface-2" onClick={onClose}>Farm earlier floors</button>
-                                <span className="flex min-h-11 items-center justify-center rounded-lg border border-surface-2 text-muted/50">Shop (coming soon)</span>
+                                <Link href="/shop" className="flex min-h-11 items-center justify-center rounded-lg border border-surface-2 text-sm text-muted no-underline">Shop</Link>
                             </div>
                         </div>
                     )}

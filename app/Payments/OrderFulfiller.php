@@ -2,6 +2,7 @@
 
 namespace App\Payments;
 
+use App\Game\Economy;
 use App\Game\SeasonService;
 use App\Game\Summon;
 use App\Mail\PaymentReceiptMail;
@@ -50,6 +51,9 @@ class OrderFulfiller
             if (isset($g[$field])) {
                 $user->$field += $g[$field];
             }
+        }
+        if (isset($g['gold_fights'])) { // sized to the wall the player is facing
+            $user->gold += $g['gold_fights'] * Economy::fightGold(max(1, $user->depth));
         }
         if (isset($g['premium_days'])) {
             $from = $user->premium_until?->isFuture() ? $user->premium_until : now();

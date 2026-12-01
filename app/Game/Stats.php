@@ -8,7 +8,7 @@ class Stats
     {
         [$name, $class, $faction, $rarity] = HeroCatalog::get($key);
         $base = config("heroes.classes.$class");
-        $m = config("heroes.rarity.$rarity.mult") * (1 + 0.10 * ($level - 1)) * (1 + 0.15 * $stars);
+        $m = config("heroes.rarity.$rarity.mult") * Economy::heroLevelMultiplier($level) * (1 + config('balance.hero.star_bonus') * $stars);
 
         return [
             'name' => $name, 'class' => $class, 'faction' => $faction, 'slot' => $slot,

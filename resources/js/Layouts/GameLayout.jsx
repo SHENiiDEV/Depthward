@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+import SoundToggle from '../Components/SoundToggle';
 
 const NAV = [
     ['Camp', '/camp'], ['Heroes', '/heroes'], ['Descent', '/descent'], ['Summon', '/summon'], ['Shop', '/shop'],
@@ -25,10 +26,11 @@ export default function GameLayout({ children }) {
                     <span><span className="text-abyss-2">◆</span> <b className="text-text">{r.crystals}</b></span>
                     <span>📜 <b className="text-text">{r.scrolls}</b></span>
                     <span title="Runes">ᚱ <b className="text-text">{r.runes}</b></span>
+                    <SoundToggle />
                 </div>
             )}
             {props.flash.status && <p className="m-3 rounded-lg bg-surface-2 p-3 text-sm">{props.flash.status}</p>}
-            <main className="flex-1 px-4 pb-24 pt-4">{children}</main>
+            <main key={path} className="screen-in flex-1 px-4 pb-24 pt-4">{children}</main>
             <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-surface-2 bg-surface/95 backdrop-blur">
                 <ul className="mx-auto flex max-w-xl">
                     {NAV.map(([label, href]) => (

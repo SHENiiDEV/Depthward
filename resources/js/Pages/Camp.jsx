@@ -1,9 +1,17 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
+import { useEffect } from 'react';
+import { soundEnabled, startAmbient, stopAmbient } from '../sound';
 import { Button } from '../Components/ui';
 import GameLayout from '../Layouts/GameLayout';
 
 export default function Camp({ depth, offline, quests, squadPower, squadSize }) {
     const { auth } = usePage().props;
+    useEffect(() => {
+        const sync = () => (soundEnabled() ? startAmbient() : stopAmbient());
+        sync();
+        window.addEventListener('depthward:sound', sync);
+        return () => { window.removeEventListener('depthward:sound', sync); stopAmbient(); };
+    }, []);
     return (
         <GameLayout>
             <Head title="Camp" />

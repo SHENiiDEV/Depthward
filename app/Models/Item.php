@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Game\Economy;
 use Illuminate\Database\Eloquent\Model;
 
 class Item extends Model
@@ -17,6 +18,6 @@ class Item extends Model
         $mult = config("heroes.rarity.$rarity.mult");
 
         return self::create(['user_id' => $user->id, 'slot' => $slot, 'rarity' => $rarity, 'stat' => $stat,
-            'value' => (int) round($base * $mult * (1 + $floor / 10)), 'floor' => $floor]);
+            'value' => (int) round($base * $mult * max(1.0, config('balance.items.scale') * Economy::difficulty($floor))), 'floor' => $floor]);
     }
 }

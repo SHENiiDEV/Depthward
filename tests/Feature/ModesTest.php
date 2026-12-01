@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Game\ArenaService;
+use App\Game\Economy;
 use App\Game\FightService;
 use App\Game\FloorGenerator;
 use App\Game\QuestTracker;
@@ -233,9 +234,10 @@ class ModesTest extends TestCase
         $this->travelTo(Carbon::parse('2026-12-07 12:00:00')); // Monday
         $user = $this->player(['depth' => 3, 'gold' => 0]);
 
-        $this->actingAs($user)->post('/expeditions/fight')->assertSessionHas('battle', fn ($b) => $b['winner'] === 'attacker' && $b['lines'] === ['+180 gold']);
+        $gold = 8 * Economy::fightGold(3);
+        $this->actingAs($user)->post('/expeditions/fight')->assertSessionHas('battle', fn ($b) => $b['winner'] === 'attacker' && $b['lines'] === ["+$gold gold"]);
 
-        $this->assertSame(180, $user->fresh()->gold);
+        $this->assertSame($gold, $user->fresh()->gold);
     }
 
     public function test_each_weekday_has_its_own_reward(): void

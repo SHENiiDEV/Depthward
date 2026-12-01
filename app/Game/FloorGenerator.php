@@ -4,15 +4,13 @@ namespace App\Game;
 
 class FloorGenerator
 {
-    public const BASE_POWER = 1.0; // P0 multiplier on class base stats
-
     /** Keeps stats inside integer range on absurdly deep floors (1.07^n overflows near n = 570). */
     public const MAX_STAT = 1_000_000_000_000_000;
 
-    /** Strength growth: P(n) = P0 * 1.07^n * (1 + 0.5 * floor(n/50)). */
+    /** Smooth strength growth P(n), see Economy::difficulty(). */
     public static function scale(int $n): float
     {
-        return self::BASE_POWER * 1.07 ** $n * (1 + 0.5 * intdiv($n, 50));
+        return Economy::difficulty($n);
     }
 
     public static function isBoss(int $n): bool
@@ -26,12 +24,12 @@ class FloorGenerator
     }
 
     /** Deterministic enemy squad for floor $n (same floor => same lineup). */
-    public static function enemies(int $n): array
+    public static function enemies(int $n, bool $withWall = true): array
     {
         $biome = config('heroes.biomes')[self::biomeIndex($n)];
         $seed = crc32("floor:$n");
         $elite = Layer::isElite($n);
-        $k = self::scale($n) * ($n <= 5 ? 0.4 : 0.8) * ($elite ? 1.25 : 1.0); // gentle opening floors
+        $k = Economy::enemyMultiplier($n, $withWall);
         $classes = ['guardian', 'blade', $seed & 1 ? 'guardian' : 'blade', 'marksman', $seed & 2 ? 'mage' : 'warden'];
 
         $units = [];
@@ -56,7 +54,7 @@ class FloorGenerator
     public static function info(int $n): array
     {
         return ['floor' => $n, 'boss' => self::isBoss($n), 'biome' => config('heroes.biomes')[self::biomeIndex($n)]['name'],
-            'layer' => Layer::index($n) + 1, 'modifiers' => Layer::modifiers($n),
+            'wall' => Economy::isWall($n), 'layer' => Layer::index($n) + 1, 'modifiers' => Layer::modifiers($n),
             'power' => Stats::squadPower(self::enemies($n))];
     }
 }

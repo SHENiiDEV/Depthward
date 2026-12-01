@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Game\Economy;
 use App\Game\FightService;
 use App\Game\FloorGenerator;
 use App\Game\QuestTracker;
@@ -87,10 +88,9 @@ class GameController extends Controller
             'squadPower' => Stats::squadPower($this->squadUnits($request)), 'squadSize' => count($this->squadUnits($request)), 'costs' => collect($floors)->mapWithKeys(fn ($f) => [$f['floor'] => self::energyCost($f['floor'])])]);
     }
 
-    /** 6 energy early, up to 10 on deep floors. */
     public static function energyCost(int $floor): int
     {
-        return 6 + min(4, intdiv($floor - 1, 25));
+        return Economy::energyCost($floor);
     }
 
     public function fight(Request $request)

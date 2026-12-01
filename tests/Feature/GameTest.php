@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Game\Economy;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -27,7 +28,7 @@ class GameTest extends TestCase
         $this->actingAs($u)->post('/descent/fight', ['floor' => 3])->assertSessionHasErrors('floor');
         $this->actingAs($u)->post('/descent/fight', ['floor' => 1])->assertSessionHas('battle');
         $this->assertSame(1, $u->fresh()->depth);
-        $this->assertSame(10, $u->fresh()->gold);
+        $this->assertSame(Economy::fightGold(1), $u->fresh()->gold);
         $this->actingAs($u)->post('/descent/fight', ['floor' => 1]);
         $this->assertSame(1, $u->fresh()->depth); // replaying a cleared floor does not move depth
     }

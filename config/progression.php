@@ -2,7 +2,7 @@
 
 return [
     'energy' => ['max' => 120, 'seconds_per_point' => 360],  // +1 per 6 minutes
-    'offline' => ['cap_hours' => 8, 'gold_per_depth_per_min' => 1.0, 'min_minutes' => 5],
+    'offline' => ['cap_hours' => 8, 'min_minutes' => 5],  // rate: balance.offline_fights_per_hour
     'summon' => [
         'rates' => ['legendary' => 2, 'epic' => 10, 'rare' => 30, 'common' => 58],
         'pity' => 50,                    // a legendary is guaranteed by the 50th summon

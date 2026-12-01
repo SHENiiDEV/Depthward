@@ -22,6 +22,9 @@ class ShopController extends Controller
         if (! empty($grants['premium_days'])) {
             $out[] = "{$grants['premium_days']} days of Premium: auto-farm, battle skip, +50% energy, daily crystals";
         }
+        if (! empty($grants['gold_fights'])) {
+            $out[] = "Gold worth {$grants['gold_fights']} won fights at your current depth";
+        }
         foreach (['crystals' => 'crystals', 'scrolls' => 'summon scrolls', 'runes' => 'runes', 'gold' => 'gold'] as $k => $label) {
             if (! empty($grants[$k])) {
                 $out[] = number_format($grants[$k]).' '.$label;

@@ -37,7 +37,7 @@ export default function Descent({ rebirth, layerNow, offer, depth, next, floors,
                         <p className="font-semibold text-amber">Stuck? {offer.name}</p>
                         <button aria-label="Close offer" className="min-h-9 min-w-9 text-muted" onClick={() => router.post('/offer/dismiss', {}, { preserveScroll: true })}>✕</button>
                     </div>
-                    <p className="text-muted">{Object.entries(offer.grants).map(([k, v]) => `${v} ${k}`).join(', ')}</p>
+                    <p className="text-muted">{Object.entries(offer.grants).map(([k, v]) => (k === 'gold_fights' ? `gold worth ${v} fights` : `${v} ${k}`)).join(', ')}</p>
                     <Link href="/shop" className="mt-2 inline-flex min-h-9 items-center text-amber">View for {money(offer.price, offer.currency)} →</Link>
                 </div>
             )}
@@ -54,8 +54,8 @@ export default function Descent({ rebirth, layerNow, offer, depth, next, floors,
                 {floors.map((f) => (
                     <li key={f.floor} className={`flex items-center justify-between rounded-xl p-3 ${f.floor === next ? 'bg-surface-2 ring-1 ring-amber' : 'bg-surface'} ${f.floor > next ? 'opacity-40' : ''}`}>
                         <div>
-                            <p className="font-semibold">Floor {f.floor} {f.boss && <span className="ml-1 text-xs text-danger">BOSS</span>} {f.cleared && <span className="ml-1 text-xs text-abyss-2">✓</span>}</p>
-                            <p className="text-xs text-muted">{f.biome} · enemy power {f.power}</p>
+                            <p className="font-semibold">Floor {f.floor} {f.wall ? <span className="ml-1 rounded bg-danger/20 px-1 text-xs text-danger">WALL</span> : f.boss && <span className="ml-1 text-xs text-danger">BOSS</span>} {f.cleared && <span className="ml-1 text-xs text-abyss-2">✓</span>}</p>
+                            <p className="text-xs text-muted">{f.biome} · enemy power <span className={f.power > squadPower * 1.2 ? 'text-danger' : f.power > squadPower * 0.8 ? 'text-amber' : 'text-abyss-2'}>{f.power}</span></p>
                             {f.modifiers.length > 0 && <p className="text-xs text-amber/80">{f.modifiers.map((m) => m.name).join(' · ')}</p>}
                         </div>
                         {f.floor <= next && <Button className="!min-h-11 !px-5" disabled={busy || !squadSize || energy < costs[f.floor]} onClick={() => fight(f.floor)}>{f.cleared ? 'Farm' : 'Fight'} · ⚡{costs[f.floor]}</Button>}

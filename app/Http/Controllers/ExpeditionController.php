@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Game\BattleSimulator;
+use App\Game\Economy;
 use App\Game\FightService;
 use App\Game\FloorGenerator;
 use App\Game\QuestTracker;
@@ -41,7 +42,7 @@ class ExpeditionController extends Controller
             'week' => collect(config('modes.expedition.days'))->map(fn ($d, $iso) => ['day' => $iso, 'name' => $d['name'], 'text' => $d['text']])->values(),
             'attemptsLeft' => $user->dailyAttemptsLeft('expedition'), 'attemptsMax' => config('modes.expedition.attempts'),
             'depth' => $user->depth, 'enemyFloor' => $this->enemyFloor($user),
-            'enemyPower' => $user->depth > 0 ? Stats::squadPower(FloorGenerator::enemies($this->enemyFloor($user))) : 0,
+            'enemyPower' => $user->depth > 0 ? Stats::squadPower(FloorGenerator::enemies($this->enemyFloor($user), withWall: false)) : 0,
             'squadPower' => Stats::squadPower($squad), 'squadSize' => count($squad),
         ]);
     }
@@ -60,7 +61,7 @@ class ExpeditionController extends Controller
             }
             $user->useDailyAttempt('expedition');
 
-            $log = (new BattleSimulator)->simulate($squad, FloorGenerator::enemies($this->enemyFloor($user)), random_int(1, 2147483646));
+            $log = (new BattleSimulator)->simulate($squad, FloorGenerator::enemies($this->enemyFloor($user), withWall: false), random_int(1, 2147483646));
             $lines = [];
             if ($log['winner'] === 'attacker') {
                 $lines = $this->grant($user);
@@ -82,15 +83,15 @@ class ExpeditionController extends Controller
         $lines = [];
 
         foreach (['gold' => 'gold', 'crystals' => 'crystals', 'scrolls' => 'scrolls', 'runes' => 'runes'] as $field => $label) {
-            $amount = isset($day["{$field}_per_depth"]) ? $day["{$field}_per_depth"] * $user->depth : ($day[$field] ?? 0);
+            $amount = $field === 'gold' && isset($day['gold_fights']) ? $day['gold_fights'] * Economy::fightGold($user->depth) : ($day[$field] ?? 0);
             if ($amount > 0) {
                 $amount = (int) round($amount * ($field === 'gold' ? 1 + $user->abyssBonus('gold') : 1));
                 $user->increment($field, $amount);
                 $lines[] = "+$amount $label";
             }
         }
-        if (isset($day['exp_per_depth'])) {
-            $exp = (int) round($day['exp_per_depth'] * $user->depth * (1 + $user->abyssBonus('exp')));
+        if (isset($day['exp_fights'])) {
+            $exp = (int) round($day['exp_fights'] * Economy::fightExp($user->depth) * (1 + $user->abyssBonus('exp')));
             $user->heroes()->whereNotNull('slot')->increment('exp', $exp);
             $lines[] = "+$exp exp per squad hero";
         }

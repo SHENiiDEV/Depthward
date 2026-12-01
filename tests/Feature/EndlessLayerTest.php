@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Game\BattleSimulator;
+use App\Game\Economy;
 use App\Game\FloorGenerator;
 use App\Game\HeroCatalog;
 use App\Game\Layer;
@@ -222,7 +223,7 @@ class EndlessLayerTest extends TestCase
         $user = $this->player(['abyss_upgrades' => ['gold' => 2, 'exp' => 2, 'hp' => 5, 'atk' => 5, 'energy' => 3]]);
         $this->assertSame(135, $user->energyMax());
 
-        $this->actingAs($user)->post('/descent/fight', ['floor' => 1])->assertSessionHas('battle', fn ($b) => $b['reward'] === 11 && $b['exp'] === 6);
+        $this->actingAs($user)->post('/descent/fight', ['floor' => 1])->assertSessionHas('battle', fn ($b) => $b['reward'] === (int) round(Economy::fightGold(1) * 1.1) && $b['exp'] === (int) round(Economy::fightExp(1) * 1.1));
 
         $base = $this->player();
         $this->assertGreaterThan($base->heroes()->first()->toUnit()['hp'], $user->heroes()->first()->toUnit()['hp']);
@@ -232,7 +233,7 @@ class EndlessLayerTest extends TestCase
     {
         $user = $this->player(['depth' => 10, 'abyss_upgrades' => ['gold' => 4]]);
         $this->travel(1)->hours();
-        $this->assertSame(720, $user->fresh()->pendingIncome()['gold']); // 60 min * 10 * 1.2
+        $this->assertSame((int) floor(60 * Economy::offlineGoldPerMinute(10) * 1.2), $user->fresh()->pendingIncome()['gold']);
     }
 
     // ---- Seasons ----
