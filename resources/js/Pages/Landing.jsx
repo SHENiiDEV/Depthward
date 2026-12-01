@@ -3,9 +3,12 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useEffect, useRef, useState } from 'react';
 import BattleCanvas from '../Components/landing/BattleCanvas';
-import BossEyes from '../Components/landing/BossEyes';
+import AbyssBoss from '../Components/landing/AbyssBoss';
+import DepthScene from '../Components/DepthScene';
+import { ArenaScene, CampScene, TowerScene } from '../Components/Scenes';
 import FogCanvas from '../Components/landing/FogCanvas';
 import HeroCard from '../Components/landing/HeroCard';
+import RiftHero from '../Components/landing/RiftHero';
 import SummonStone from '../Components/landing/SummonStone';
 import { useIsMobile, useReducedMotion } from '../Components/landing/hooks';
 import { Footer, inputClass } from '../Components/ui';
@@ -64,6 +67,13 @@ export default function Landing() {
                 trigger: root.current, start: 'top top', end: 'bottom bottom',
                 onUpdate: (s) => { if (depthEl.current) depthEl.current.textContent = Math.round(s.progress * 300); },
             });
+            // Header: pinned screen, layers slide up at their own speed (half the travel on phones).
+            const travel = (mobile ? 0.5 : 1) * window.innerHeight;
+            const rift = gsap.timeline({ scrollTrigger: { trigger: '[data-rift]', start: 'top top', end: 'bottom bottom', scrub: 0.6 } });
+            gsap.utils.toArray('[data-rift-layer]').forEach((el) => rift.to(el, { y: -Number(el.dataset.riftLayer) * travel, ease: 'none' }, 0));
+            rift.to('[data-rift-title]', { y: -0.35 * travel, opacity: 0, ease: 'power1.in' }, 0)
+                .to('[data-rift-hint]', { opacity: 0, ease: 'none', duration: 0.2 }, 0)
+                .to('[data-rift-cold]', { opacity: 1, ease: 'none' }, 0);
             gsap.utils.toArray('[data-fade]').forEach((el) =>
                 gsap.from(el, { opacity: 0, y: 40, duration: 0.8, scrollTrigger: { trigger: el, start: 'top 85%' } }));
             // Rock layers: lighter on phones.
@@ -93,12 +103,7 @@ export default function Landing() {
             </header>
 
             <main>
-                <section className="flex min-h-screen flex-col items-center justify-center px-4 text-center">
-                    <h1 className="font-display text-5xl font-bold text-amber sm:text-8xl">Depthward</h1>
-                    <p className="mt-4 max-w-md text-lg text-muted">{copy.tagline}</p>
-                    <Link href={playHref} className="mt-8 inline-flex min-h-11 items-center rounded-lg bg-amber px-10 text-lg font-semibold text-bg no-underline">{copy.cta}</Link>
-                    <p className="mt-10 text-sm text-muted">Scroll to descend ↓</p>
-                </section>
+                <RiftHero playHref={playHref} cta={copy.cta} tagline={copy.tagline} />
 
                 <section id="descent" className="relative overflow-hidden px-4 py-24">
                     <div aria-hidden data-layer="120" className="absolute -left-10 top-10 h-72 w-72 rounded-full bg-abyss-1/10 blur-3xl" />
@@ -128,17 +133,26 @@ export default function Landing() {
                 <section className="mx-auto max-w-5xl px-4 py-20">
                     <h2 data-fade className="mb-8 text-center font-display text-3xl">Modes</h2>
                     <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-                        {copy.modes.map(([t, d]) => (
-                            <div key={t} tabIndex={0} className="group min-h-40 rounded-2xl bg-surface p-5 transition-all duration-200 hover:bg-surface-2 focus:bg-surface-2">
-                                <h3 className="font-display text-xl">{t}</h3>
-                                <p className="mt-2 max-h-0 overflow-hidden text-sm text-muted opacity-0 transition-all duration-300 group-hover:max-h-32 group-hover:opacity-100 group-focus:max-h-32 group-focus:opacity-100 max-md:max-h-32 max-md:opacity-100">{d}</p>
-                            </div>
-                        ))}
+                        {copy.modes.map(([t, d], i) => {
+                            const Scene = [null, TowerScene, ArenaScene, CampScene][i];
+                            return (
+                                <div key={t} tabIndex={0} className="group overflow-hidden rounded-2xl bg-surface outline-none transition-all duration-200 hover:-translate-y-1 hover:bg-surface-2 focus:bg-surface-2">
+                                    <div className="relative h-28 overflow-hidden">
+                                        {Scene ? <Scene className="h-full w-full transition-transform duration-500 group-hover:scale-110" /> : <DepthScene depth={120} className="absolute inset-0 transition-transform duration-500 group-hover:scale-110" />}
+                                        <div className="absolute inset-0 bg-gradient-to-t from-surface to-transparent" />
+                                    </div>
+                                    <div className="p-4">
+                                        <h3 className="font-display text-xl">{t}</h3>
+                                        <p className="mt-2 max-h-0 overflow-hidden text-sm text-muted opacity-0 transition-all duration-300 group-hover:max-h-32 group-hover:opacity-100 group-focus:max-h-32 group-focus:opacity-100 max-md:max-h-32 max-md:opacity-100">{d}</p>
+                                    </div>
+                                </div>
+                            );
+                        })}
                     </div>
                 </section>
 
-                <section className="bg-black/60 px-4 py-28 text-center">
-                    <BossEyes still={still || mobile} />
+                <section className="overflow-hidden bg-black/60 px-4 py-28 text-center">
+                    <AbyssBoss still={still || mobile} />
                     <h2 data-fade className="mt-6 font-display text-3xl text-muted">There is no bottom.</h2>
                 </section>
 

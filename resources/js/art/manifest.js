@@ -8,3 +8,9 @@ export const RASTER_ART = new Set([
 export function rasterUrl(key, variant) {
     return RASTER_ART.has(key) ? `/art/heroes/${key}/${variant}.webp` : null;
 }
+
+// Landing header layers (back to front: sky, far cliffs, mid cliffs, near cliffs with the squad, fog).
+// Drop layer-0.webp ... layer-4.webp (desktop, 16:9) and optionally layer-0-m.webp ... (mobile, 9:16) into
+// public/art/landing/ and set this to true. Layers 1-4 need transparent backgrounds.
+export const LANDING_RASTER = false;
+export const LANDING_RASTER_MOBILE = false;
