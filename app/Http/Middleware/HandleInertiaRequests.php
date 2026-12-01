@@ -32,13 +32,14 @@ class HandleInertiaRequests extends Middleware
             ] : null],
             'resources' => $user ? [
                 'gold' => $user->gold, 'crystals' => $user->crystals, 'scrolls' => $user->scrolls, 'runes' => $user->runes,
-                'energy' => $energy, 'energyMax' => config('progression.energy.max'),
-                'nextEnergyIn' => $energy >= config('progression.energy.max') ? 0 : config('progression.energy.seconds_per_point') - $rem,
+                'energy' => $energy, 'energyMax' => $user->energyMax(), 'premium' => $user->isPremium(),
+                'nextEnergyIn' => $energy >= $user->energyMax() ? 0 : config('progression.energy.seconds_per_point') - $rem,
             ] : null,
             'flash' => [
                 'status' => fn () => $request->session()->get('status'),
                 'battle' => fn () => $request->session()->get('battle'),
                 'summon' => fn () => $request->session()->get('summon'),
+                'autofarm' => fn () => $request->session()->get('autofarm'),
             ],
         ];
     }

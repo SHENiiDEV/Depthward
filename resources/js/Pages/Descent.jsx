@@ -2,10 +2,13 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import BattleReplay from '../Components/BattleReplay';
 import { Button } from '../Components/ui';
+import { money } from '../money';
 import GameLayout from '../Layouts/GameLayout';
 
-export default function Descent({ depth, next, floors, squadPower, squadSize, costs }) {
+export default function Descent({ offer, depth, next, floors, squadPower, squadSize, costs }) {
     const energy = usePage().props.resources.energy;
+    const premium = usePage().props.resources.premium;
+    const farm = usePage().props.flash.autofarm;
     const { flash, errors } = usePage().props;
     const [open, setOpen] = useState(null);
     const [busy, setBusy] = useState(false);
@@ -19,6 +22,23 @@ export default function Descent({ depth, next, floors, squadPower, squadSize, co
             <Head title="Descent" />
             <h1 className="font-display text-2xl text-amber">Descent</h1>
             <p className="mt-1 text-sm text-muted">Squad power {squadPower} · {squadSize}/5 heroes · <Link href="/squad">Edit</Link></p>
+            {offer && (
+                <div className="mt-4 rounded-xl border border-amber/40 bg-surface p-4 text-sm">
+                    <div className="flex items-start justify-between gap-2">
+                        <p className="font-semibold text-amber">Stuck? {offer.name}</p>
+                        <button aria-label="Close offer" className="min-h-9 min-w-9 text-muted" onClick={() => router.post('/offer/dismiss', {}, { preserveScroll: true })}>✕</button>
+                    </div>
+                    <p className="text-muted">{Object.entries(offer.grants).map(([k, v]) => `${v} ${k}`).join(', ')}</p>
+                    <Link href="/shop" className="mt-2 inline-flex min-h-9 items-center text-amber">View for {money(offer.price, offer.currency)} →</Link>
+                </div>
+            )}
+            {premium && depth > 0 && (
+                <Button variant="ghost" className="mt-4 w-full" disabled={busy || energy < costs[depth] || !squadSize}
+                    onClick={() => router.post('/descent/autofarm', {}, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) })}>
+                    Auto-farm floor {depth} (Premium)
+                </Button>
+            )}
+            {farm && <p className="mt-2 rounded-lg bg-surface p-3 text-sm text-muted">Auto-farm: {farm.wins}/{farm.fights} wins · +{farm.gold} gold · +{farm.exp} exp per hero{farm.drops ? ` · ${farm.drops} item(s)` : ''}</p>}
             {energy < costs[next] && <p className="mt-3 text-sm text-danger">Not enough energy — it regenerates +1 every 6 minutes.</p>}
             {errors.floor && <p role="alert" className="mt-3 text-sm text-danger">{errors.floor}</p>}
             <ol className="mt-4 flex flex-col-reverse gap-2">

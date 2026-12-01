@@ -1,0 +1,101 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Order;
+use App\Payments\PaymentGateway;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+
+class ShopController extends Controller
+{
+    public static function describe(array $grants): array
+    {
+        $out = [];
+        if (! empty($grants['epic_hero'])) { $out[] = 'An epic hero'; }
+        if (! empty($grants['premium_days'])) { $out[] = "{$grants['premium_days']} days of Premium: auto-farm, battle skip, +50% energy, daily crystals"; }
+        foreach (['crystals' => 'crystals', 'scrolls' => 'summon scrolls', 'runes' => 'runes', 'gold' => 'gold'] as $k => $label) {
+            if (! empty($grants[$k])) { $out[] = number_format($grants[$k]).' '.$label; }
+        }
+
+        return $out;
+    }
+
+    public function index(Request $request)
+    {
+        $user = $request->user();
+        $starterOwned = $user->orders()->where('product', 'starter')->where('status', 'paid')->exists();
+
+        $products = collect(config('shop.products'))->map(fn ($p, $key) => [
+            'key' => $key, 'name' => $p['name'], 'group' => $p['group'], 'price' => $p['price'],
+            'contents' => self::describe($p['grants']),
+            'disabled' => ($p['once'] ?? false) && $starterOwned ? 'Already purchased' : null,
+        ])->values();
+
+        return Inertia::render('Shop', [
+            'products' => $products, 'currency' => config('payment.currency'),
+            'comingSoon' => config('shop.coming_soon'),
+            'premiumUntil' => $user->premium_until?->toIso8601String(),
+            'dailyAvailable' => $user->isPremium() && (! $user->daily_claimed_at || ! $user->daily_claimed_at->isToday()),
+            'dailyCrystals' => config('shop.premium.daily_crystals'),
+            'emailVerified' => $user->hasVerifiedEmail(),
+        ]);
+    }
+
+    public function buy(Request $request, PaymentGateway $gateway)
+    {
+        $key = $request->validate(['product' => ['required', 'string']])['product'];
+        $product = config("shop.products.$key") ?? abort(404);
+        $user = $request->user();
+
+        if (! $user->hasVerifiedEmail()) {
+            throw ValidationException::withMessages(['product' => 'Please confirm your email before your first purchase.']);
+        }
+        if (($product['once'] ?? false) && $user->orders()->where('product', $key)->where('status', 'paid')->exists()) {
+            throw ValidationException::withMessages(['product' => 'This pack can be bought once per account.']);
+        }
+
+        $order = $user->orders()->create([
+            'product' => $key, 'amount' => $product['price'], 'currency' => config('payment.currency'),
+            'status' => 'pending', 'gateway' => config('payment.driver'),
+        ]);
+
+        $url = $gateway->createPayment($order, [
+            'name' => $user->name, 'surname' => $user->surname, 'email' => $user->email, 'phone' => $user->phone,
+            'street' => $user->street, 'city' => $user->city, 'country' => $user->country, 'post_code' => $user->post_code,
+        ]);
+
+        return Inertia::location($url);
+    }
+
+    public function back(Request $request)
+    {
+        $order = $request->user()->orders()->find($request->query('order'));
+
+        return redirect()->route('shop')->with('status', match ($order?->status) {
+            'paid' => 'Payment received — thank you! A receipt was sent to your email.',
+            'failed' => 'Payment was declined. You have not been charged.',
+            default => 'Payment is still processing.',
+        });
+    }
+
+    public function claimDaily(Request $request)
+    {
+        $user = $request->user();
+        if (! $user->isPremium() || ($user->daily_claimed_at && $user->daily_claimed_at->isToday())) {
+            throw ValidationException::withMessages(['daily' => 'Nothing to claim today.']);
+        }
+        $user->increment('crystals', config('shop.premium.daily_crystals'));
+        $user->forceFill(['daily_claimed_at' => now()])->save();
+
+        return back()->with('status', 'Daily crystals collected.');
+    }
+
+    public function dismissOffer(Request $request)
+    {
+        $request->user()->forceFill(['offer_dismissed_at' => now()])->save();
+
+        return back();
+    }
+}

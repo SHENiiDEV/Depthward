@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from './landing/hooks';
 import { Button } from './ui';
@@ -10,6 +10,7 @@ const pos = (u) => ({ x: 60 + (u.slot % 3) * 120, y: u.side === 'd' ? (u.slot < 
 // Plays back the server-computed log; nothing here decides who wins.
 export default function BattleReplay({ log, onClose }) {
     const ref = useRef(null);
+    const premium = usePage().props.resources?.premium;
     const [speed, setSpeed] = useState(1);
     const [done, setDone] = useState(false);
     const speedRef = useRef(1);
@@ -66,7 +67,10 @@ export default function BattleReplay({ log, onClose }) {
         <div role="dialog" aria-modal="true" aria-label="Battle" className="fixed inset-0 z-30 flex flex-col items-center bg-bg p-3">
             <div className="flex w-full max-w-[360px] items-center justify-between py-2">
                 <p className="font-display text-lg">Floor {log.floor}{log.boss && <span className="ml-2 text-danger">Boss</span>}</p>
-                <Button variant="ghost" className="!min-h-9 !px-4 text-sm" onClick={() => setSpeed(speed === 1 ? 2 : 1)}>Speed ×{speed}</Button>
+                <div className="flex gap-2">
+                    {premium && !done && <Button variant="ghost" className="!min-h-9 !px-4 text-sm" onClick={() => setSpeed(1000)}>Skip</Button>}
+                    <Button variant="ghost" className="!min-h-9 !px-4 text-sm" onClick={() => setSpeed(speed === 1 ? 2 : 1)}>Speed ×{speed >= 1000 ? 'Skip' : speed}</Button>
+                </div>
             </div>
             <canvas ref={ref} width={W} height={H} className="w-full max-w-[360px] rounded-xl border border-surface-2" role="img" aria-label="Battle playback" />
             {done ? (

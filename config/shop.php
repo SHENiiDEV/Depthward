@@ -1,0 +1,30 @@
+<?php
+
+/*
+ | Prices are integer cents in PAYMENT_CURRENCY. `grants` are applied once per paid order.
+ | Crystals are a virtual item: not withdrawable, not exchangeable for money, not transferable.
+ */
+return [
+    'products' => [
+        'starter' => ['name' => 'Starter Pack', 'group' => 'starter', 'price' => 199, 'once' => true,
+            'grants' => ['epic_hero' => 1, 'crystals' => 500, 'scrolls' => 10]],
+        'premium_30' => ['name' => 'Premium (30 days)', 'group' => 'premium', 'price' => 499,
+            'grants' => ['premium_days' => 30]],
+        'breakthrough_s' => ['name' => 'Breakthrough Pack', 'group' => 'breakthrough', 'price' => 299,
+            'grants' => ['gold' => 5000, 'scrolls' => 5, 'runes' => 3]],
+        'breakthrough_l' => ['name' => 'Breakthrough Pack XL', 'group' => 'breakthrough', 'price' => 499,
+            'grants' => ['gold' => 15000, 'scrolls' => 10, 'runes' => 8]],
+        'crystals_1' => ['name' => 'Handful of Crystals', 'group' => 'crystals', 'price' => 199, 'grants' => ['crystals' => 120]],
+        'crystals_2' => ['name' => 'Pouch of Crystals', 'group' => 'crystals', 'price' => 499, 'grants' => ['crystals' => 320]],
+        'crystals_3' => ['name' => 'Bag of Crystals', 'group' => 'crystals', 'price' => 999, 'grants' => ['crystals' => 700]],
+        'crystals_4' => ['name' => 'Chest of Crystals', 'group' => 'crystals', 'price' => 1999, 'grants' => ['crystals' => 1500]],
+        'crystals_5' => ['name' => 'Cart of Crystals', 'group' => 'crystals', 'price' => 3499, 'grants' => ['crystals' => 2700]],
+        'crystals_6' => ['name' => 'Vault of Crystals', 'group' => 'crystals', 'price' => 4999, 'grants' => ['crystals' => 4000]],
+    ],
+
+    // Not sold until the seasons stage delivers its rewards.
+    'coming_soon' => ['Season Pass'],
+
+    'premium' => ['energy_multiplier' => 1.5, 'daily_crystals' => 50, 'autofarm_max_fights' => 10],
+    'offer' => ['defeats_streak' => 3, 'cooldown_hours' => 24],
+];

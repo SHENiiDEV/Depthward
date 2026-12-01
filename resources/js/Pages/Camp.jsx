@@ -36,7 +36,10 @@ export default function Camp({ depth, offline, squadPower, squadSize }) {
                     <Link href="/email/resend" method="post" as="button" className="text-amber underline">Resend</Link>
                 </p>
             )}
-            <Button variant="ghost" className="mt-6" onClick={() => router.post('/logout')}>Log out</Button>
+            <div className="mt-6 flex gap-3">
+                <Link href="/profile" className="inline-flex min-h-11 items-center rounded-lg border border-surface-2 px-6 no-underline">Profile</Link>
+                <Button variant="ghost" onClick={() => router.post('/logout')}>Log out</Button>
+            </div>
         </GameLayout>
     );
 }

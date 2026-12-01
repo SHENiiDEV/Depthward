@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Payments;
+
+use App\Game\Summon;
+use App\Mail\PaymentReceiptMail;
+use App\Models\Order;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+
+class OrderFulfiller
+{
+    /** Applies a gateway notification. Idempotent: an order is credited at most once. */
+    public function process(CallbackResult $result): ?Order
+    {
+        $paid = null;
+
+        DB::transaction(function () use ($result, &$paid) {
+            $order = Order::lockForUpdate()->find($result->orderId);
+
+            if (! $order || $order->gateway_id !== $result->gatewayId || $order->status !== 'pending') {
+                return; // unknown, mismatched or already processed
+            }
+
+            if ($result->status !== 'paid') {
+                $order->update(['status' => 'failed']);
+
+                return;
+            }
+
+            $user = User::lockForUpdate()->findOrFail($order->user_id);
+            $this->grant($user, config("shop.products.{$order->product}"));
+            $order->update(['status' => 'paid', 'paid_at' => now()]);
+            $paid = $order;
+        });
+
+        if ($paid) {
+            Mail::to($paid->user)->send(new PaymentReceiptMail($paid));
+        }
+
+        return $paid;
+    }
+
+    private function grant(User $user, array $product): void
+    {
+        $g = $product['grants'];
+        foreach (['crystals', 'scrolls', 'runes', 'gold'] as $field) {
+            if (isset($g[$field])) {
+                $user->$field += $g[$field];
+            }
+        }
+        if (isset($g['premium_days'])) {
+            $from = $user->premium_until?->isFuture() ? $user->premium_until : now();
+            $user->premium_until = $from->copy()->addDays($g['premium_days']);
+        }
+
+        for ($i = 0; $i < ($g['epic_hero'] ?? 0); $i++) {
+            app(Summon::class)->grant($user, 'epic');
+        }
+        $user->save();
+    }
+}

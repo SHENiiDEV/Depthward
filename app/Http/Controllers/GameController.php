@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Game\BattleSimulator;
+use App\Game\FightService;
 use App\Game\FloorGenerator;
 use App\Game\Stats;
 use App\Models\Item;
@@ -75,7 +75,15 @@ class GameController extends Controller
         $next = $depth + 1;
         $floors = collect(range(max(1, $next - 3), $next + 6))->map(fn ($n) => FloorGenerator::info($n) + ['cleared' => $n <= $depth]);
 
-        return Inertia::render('Descent', ['depth' => $depth, 'next' => $next, 'floors' => $floors,
+        $cfg = config('shop.offer');
+        $user = $request->user();
+        $offer = $user->defeats_streak >= $cfg['defeats_streak']
+            && (! $user->offer_dismissed_at || $user->offer_dismissed_at->lt(now()->subHours($cfg['cooldown_hours'])))
+            ? ['product' => 'breakthrough_s', 'name' => config('shop.products.breakthrough_s.name'), 'price' => config('shop.products.breakthrough_s.price'),
+                'grants' => config('shop.products.breakthrough_s.grants'), 'currency' => config('payment.currency')]
+            : null;
+
+        return Inertia::render('Descent', ['offer' => $offer, 'depth' => $depth, 'next' => $next, 'floors' => $floors,
             'squadPower' => Stats::squadPower($this->squadUnits($request)), 'squadSize' => count($this->squadUnits($request)), 'costs' => collect($floors)->mapWithKeys(fn ($f) => [$f['floor'] => self::energyCost($f['floor'])])]);
     }
 
@@ -98,28 +106,45 @@ class GameController extends Controller
         if (! $squad) {
             throw ValidationException::withMessages(['floor' => 'Place at least one hero in your squad.']);
         }
-        if (! $user->spendEnergy(self::energyCost($floor))) {
+        $log = app(FightService::class)->run($user, $floor, $squad);
+        if ($log === null) {
             throw ValidationException::withMessages(['floor' => 'Not enough energy.']);
         }
 
-        $log = (new BattleSimulator)->simulate($squad, FloorGenerator::enemies($floor), random_int(1, 2147483646));
-        $reward = 0;
-        $drops = [];
+        return back()->with('battle', $log);
+    }
 
-        if ($log['winner'] === 'attacker') {
-            $reward = $floor * 10;
-            $exp = $floor * 5;
-            $user->increment('gold', $reward);
-            $user->heroes()->whereNotNull('slot')->increment('exp', $exp);
-            if (FloorGenerator::isBoss($floor)) {
-                $drops[] = Item::drop($user, $floor)->only('slot', 'rarity', 'stat', 'value');
-                $user->increment('runes'); // temporary rune source until the Tower of Trials (stage 6)
-            }
-            if ($floor === $user->depth + 1) {
-                $user->forceFill(['depth' => $floor])->save();
-            }
+    /** Premium: repeats fights on the deepest cleared floor while energy lasts (bounded per request). */
+    public function autofarm(Request $request)
+    {
+        $user = $request->user();
+        if (! $user->isPremium()) {
+            throw ValidationException::withMessages(['floor' => 'Auto-farm is a Premium feature.']);
+        }
+        $squad = $this->squadUnits($request);
+        if ($user->depth < 1 || ! $squad) {
+            throw ValidationException::withMessages(['floor' => 'Clear a floor and set a squad first.']);
         }
 
-        return back()->with('battle', $log + ['floor' => $floor, 'reward' => $reward, 'exp' => $exp ?? 0, 'drops' => $drops, 'boss' => FloorGenerator::isBoss($floor)]);
+        $sum = ['floor' => $user->depth, 'fights' => 0, 'wins' => 0, 'gold' => 0, 'exp' => 0, 'drops' => 0];
+        for ($i = 0; $i < config('shop.premium.autofarm_max_fights'); $i++) {
+            $log = app(FightService::class)->run($user, $user->depth, $squad);
+            if ($log === null) {
+                break;
+            }
+            $sum['fights']++;
+            if ($log['winner'] !== 'attacker') {
+                break;
+            }
+            $sum['wins']++;
+            $sum['gold'] += $log['reward'];
+            $sum['exp'] += $log['exp'];
+            $sum['drops'] += count($log['drops']);
+        }
+        if ($sum['fights'] === 0) {
+            throw ValidationException::withMessages(['floor' => 'Not enough energy.']);
+        }
+
+        return back()->with('autofarm', $sum);
     }
 }

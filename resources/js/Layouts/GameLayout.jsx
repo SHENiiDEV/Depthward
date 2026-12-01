@@ -2,7 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
 const NAV = [
-    ['Camp', '/camp'], ['Heroes', '/heroes'], ['Descent', '/descent'], ['Summon', '/summon'], ['Shop', null],
+    ['Camp', '/camp'], ['Heroes', '/heroes'], ['Descent', '/descent'], ['Summon', '/summon'], ['Shop', '/shop'],
 ];
 
 function Energy({ r }) {

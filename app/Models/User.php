@@ -27,15 +27,32 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(UserHero::class);
     }
 
+    public function orders(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
     public function items(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(Item::class);
     }
 
+    public function isPremium(): bool
+    {
+        return (bool) $this->premium_until?->isFuture();
+    }
+
+    public function energyMax(): int
+    {
+        $max = config('progression.energy.max');
+
+        return $this->isPremium() ? (int) round($max * config('shop.premium.energy_multiplier')) : $max;
+    }
+
     /** @return array{0:int,1:int} current energy and seconds already elapsed toward the next point */
     public function energyState(): array
     {
-        $max = config('progression.energy.max');
+        $max = $this->energyMax();
         $per = config('progression.energy.seconds_per_point');
         if ($this->energy >= $max) {
             return [$max, 0];
@@ -74,6 +91,9 @@ class User extends Authenticatable implements MustVerifyEmail
             'date_of_birth' => 'date',
             'energy_at' => 'datetime',
             'income_at' => 'datetime',
+            'premium_until' => 'datetime',
+            'daily_claimed_at' => 'datetime',
+            'offer_dismissed_at' => 'datetime',
             'terms_accepted_at' => 'datetime',
             'password' => 'hashed',
         ];

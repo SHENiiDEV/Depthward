@@ -58,7 +58,7 @@ class Summon
         return 'common';
     }
 
-    private function grant(User $u, string $rarity): array
+    public function grant(User $u, string $rarity): array
     {
         $keys = array_keys(array_filter(config('heroes.heroes'), fn ($h) => $h[3] === $rarity));
         $key = $keys[random_int(0, count($keys) - 1)];
