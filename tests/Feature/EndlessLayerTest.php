@@ -325,6 +325,7 @@ class EndlessLayerTest extends TestCase
     public function test_points_come_from_quests_depth_tower_and_arena(): void
     {
         $user = $this->player();
+        $user->heroes()->update(['level' => 30]); // win the first fights whatever the battle seed
         $this->actingAs($user)->post('/descent/fight', ['floor' => 1]);
         $this->assertSame(2, app(SeasonService::class)->progress($user)->points);
 
