@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import BattleCanvas from '../Components/landing/BattleCanvas';
 import Bestiary from '../Components/landing/Bestiary';
 import Trailer from '../Components/landing/Trailer';
+import { DepthChip, DepthGauge, useDescent } from '../Components/landing/DepthGauge';
 import { Factions, Faq, Rebirth, SeasonBlock } from '../Components/landing/LoreBlocks';
 import { ArenaScene, DescentScene, SeasonScene, SummonScene, TowerScene } from '../Components/Scenes';
 import FogCanvas from '../Components/landing/FogCanvas';
@@ -50,7 +51,7 @@ const heroes = [
 export default function Landing({ bestiary, summon, factions, season, rebirth, pace }) {
     const { auth } = usePage().props;
     const root = useRef(null);
-    const depthEl = useRef(null);
+    const descent = useDescent(300);
     const still = useReducedMotion();
     const mobile = useIsMobile();
     const [fx, setFx] = useState(false);
@@ -68,10 +69,6 @@ export default function Landing({ bestiary, summon, factions, season, rebirth, p
     useEffect(() => {
         if (still) return;
         const ctx = gsap.context(() => {
-            ScrollTrigger.create({
-                trigger: root.current, start: 'top top', end: 'bottom bottom',
-                onUpdate: (s) => { if (depthEl.current) depthEl.current.textContent = Math.round(s.progress * 300); },
-            });
             // Header: pinned screen, layers slide up at their own speed (half the travel on phones).
             const travel = (mobile ? 0.5 : 1) * window.innerHeight;
             const rift = gsap.timeline({ scrollTrigger: { trigger: '[data-rift]', start: 'top top', end: 'bottom bottom', scrub: 0.6 } });
@@ -99,20 +96,18 @@ export default function Landing({ bestiary, summon, factions, season, rebirth, p
         <div ref={root} className="relative">
             <Head title="There is no bottom">
                 <meta name="description" content="There is no bottom. How deep will you go? A free dark-fantasy auto-battler with an endless descent." />
-                <meta property="og:title" content="Depthward — There is no bottom" />
-                <meta property="og:image" content="/art/landing/og-image.webp" />
-                <meta name="twitter:card" content="summary_large_image" />
             </Head>
             {/* Static fallback bg for phones / reduced motion; canvas fog on capable devices. */}
             <div aria-hidden className="fixed inset-0 -z-20 bg-[radial-gradient(ellipse_at_top,#1a1440,#07080D_65%)]" />
             <div aria-hidden data-darken className="pointer-events-none fixed inset-0 -z-10 bg-black opacity-0" style={{ opacity: still ? 0.5 : undefined }} />
             {fx && <FogCanvas />}
+            <DepthGauge descent={descent} totalFloors={300} />
 
             <header className="fixed inset-x-0 top-0 z-20 flex items-center justify-between bg-bg/70 px-4 py-3 backdrop-blur">
                 <Link href="/" aria-label="Depthward home" className="no-underline"><Logo /></Link>
                 <div className="flex items-center gap-4">
-                    <span className="hidden text-sm text-muted sm:inline" aria-live="off">Depth <b ref={depthEl} className="text-text">0</b></span>
-                    <Link href={playHref} className="inline-flex min-h-11 items-center rounded-lg bg-amber px-5 font-semibold text-bg no-underline">{copy.cta}</Link>
+                    <DepthChip descent={descent} />
+                    <Link href={playHref} className="inline-flex min-h-11 items-center whitespace-nowrap rounded-lg bg-amber px-4 sm:px-5 font-semibold text-bg no-underline">{copy.cta}</Link>
                 </div>
             </header>
 

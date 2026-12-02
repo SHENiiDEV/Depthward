@@ -37,4 +37,11 @@ class LandingTest extends TestCase
             ->has('rebirth.upgrades', count(config('abyss.upgrades')))
             ->where('pace.offlineHours', config('progression.offline.cap_hours')));
     }
+
+    public function test_pages_carry_a_social_preview_for_crawlers_that_do_not_run_scripts(): void
+    {
+        $this->get('/')->assertOk()
+            ->assertSee('<meta property="og:image" content="'.asset('art/landing/og-image.jpg').'">', false)
+            ->assertSee('<link rel="icon" href="/favicon.svg" type="image/svg+xml">', false);
+    }
 }
