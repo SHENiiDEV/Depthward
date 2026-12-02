@@ -198,7 +198,7 @@ class ShopTest extends TestCase
     public function test_shop_pages_render_and_the_season_pass_is_for_sale(): void
     {
         $u = $this->player();
-        $this->actingAs($u)->get('/shop')->assertOk()->assertInertia(fn ($p) => $p->has('products', 11)->has('comingSoon', 0));
+        $this->actingAs($u)->get('/shop')->assertOk()->assertInertia(fn ($p) => $p->has('products', 11)->has('comingSoon', 0)->has('custom.items', 4)->where('custom.minTotal', 100));
         $this->assertCount(6, collect(config('shop.products'))->where('group', 'crystals'));
     }
 

@@ -118,7 +118,7 @@ function ConfirmDialog({ product, currency, testMode, busy, onCancel, onPay }) {
     );
 }
 
-export default function Shop({ products, currency, comingSoon, premiumUntil, dailyAvailable, dailyCrystals, premiumPerks, emailVerified, paymentsOpen = true, testMode = false, custom }) {
+export default function Shop({ products, currency, comingSoon, premiumUntil, dailyAvailable, dailyCrystals, premiumPerks, emailVerified, paymentsOpen = true, testMode = false, custom = null }) {
     const { errors, flash, resources } = usePage().props;
     const [confirm, setConfirm] = useState(null);
     const [busy, setBusy] = useState(false);
@@ -209,8 +209,10 @@ export default function Shop({ products, currency, comingSoon, premiumUntil, dai
                 {crystals.map((p) => <CrystalTier key={p.key} product={p} {...props} bonus={bonusOf(p)} best={p.key === bestKey && bonusOf(p) > 0} />)}
             </ul>
 
-            <SectionTitle id="custom-title" title="Build your own">Any amount, one order</SectionTitle>
-            <CustomOrder custom={custom} {...props} />
+            {custom?.items?.length > 0 && (<>
+                <SectionTitle id="custom-title" title="Build your own">Any amount, one order</SectionTitle>
+                <CustomOrder custom={custom} {...props} />
+            </>)}
 
             {starter?.disabled && <p className="mt-6 flex items-center gap-3 rounded-xl bg-surface p-3 text-sm text-muted"><ShopArt product="starter" size={40} className="size-10 opacity-60" />{starter.name}: already purchased on this account.</p>}
 
