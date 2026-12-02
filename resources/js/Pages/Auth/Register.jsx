@@ -1,13 +1,60 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
-import { Button, Card, Field, Shell, inputClass } from '../../Components/ui';
+import { Button, Field } from '../../Components/ui';
+import { AuthStage, StoryChapter, authButton, authField as field } from '../../Components/AuthStage';
+import HeroArt from '../../Components/HeroArt';
+import LivingArt from '../../Components/landing/LivingArt';
 import { dialCodes } from '../../dialCodes';
 
 const STEPS = [
-    { title: 'Account', fields: ['email', 'password'] },
-    { title: 'Personal details', fields: ['name', 'surname', 'phone', 'date_of_birth'] },
-    { title: 'Address', fields: ['street', 'city', 'country', 'post_code', 'terms'] },
+    { title: 'Account', label: 'Account', fields: ['email', 'password'] },
+    { title: 'Personal details', label: 'About you', fields: ['name', 'surname', 'phone', 'date_of_birth'] },
+    { title: 'Address', label: 'Address', fields: ['street', 'city', 'country', 'post_code', 'terms'] },
 ];
+
+// One chapter of the way down per step: its painted backdrop and what waits there (facts from the game).
+const CHAPTERS = [
+    { scene: '/art/scenes/gate.webp', kicker: 'I · The gate', title: 'The descent starts here', text: 'Create your account and the gate opens. Depthward is free and runs in your browser, on your phone or your computer.' },
+    { scene: '/art/scenes/camp.webp', kicker: 'II · The camp', title: 'Your squad is waiting', text: 'Three heroes of the Order join you at once: Varyn the guardian, Seren the blade and Halric the marksman.' },
+    { scene: '/art/scenes/expeditions.webp', kicker: 'III · The chasm', title: 'One step from the first floor', text: 'Your first summon is free and always gives an epic hero. Battles play themselves in about a minute.' },
+];
+const STARTERS = [
+    { key: 'varyn', name: 'Varyn', class: 'guardian', faction: 'order', rarity: 'rare' },
+    { key: 'seren', name: 'Seren', class: 'blade', faction: 'order', rarity: 'common' },
+    { key: 'halric', name: 'Halric', class: 'marksman', faction: 'order', rarity: 'common' },
+];
+
+/** The left-hand story panel: the chapter of the current step with the hero who belongs to it. */
+function Chapter({ step }) {
+    const c = CHAPTERS[step];
+    return (
+        <StoryChapter id={step} kicker={c.kicker} title={c.title} text={c.text}>
+                {step === 0 && (
+                    <div className="w-56 overflow-hidden rounded-2xl ring-1 ring-amber/40 shadow-[0_0_40px_rgba(232,180,90,0.25)]">
+                        <LivingArt name="varyn" alt="Varyn the guardian" className="aspect-[4/5] w-full object-cover" />
+                    </div>
+                )}
+                {step === 1 && (
+                    <div className="flex gap-3">
+                        {STARTERS.map((h) => (
+                            <div key={h.key} className="w-36 overflow-hidden rounded-xl bg-surface/80 ring-1 ring-amber/30">
+                                <HeroArt hero={h} variant="full" alt={h.name} className="aspect-[200/260] w-full object-cover" />
+                                <p className="px-2 py-1.5 text-center font-display text-sm">{h.name}</p>
+                            </div>
+                        ))}
+                    </div>
+                )}
+                {step === 2 && (
+                    <div className="flex items-end gap-4">
+                        <div className="w-48 overflow-hidden rounded-2xl ring-1 ring-[#A855F7]/60 shadow-[0_0_40px_rgba(168,85,247,0.35)]">
+                            <LivingArt name="kaelith" alt="Kaelith, an epic blade" className="aspect-[4/5] w-full object-cover" />
+                        </div>
+                        <p className="max-w-[12rem] pb-2 text-sm text-muted">Epic heroes like Kaelith can answer your first summon.</p>
+                    </div>
+                )}
+        </StoryChapter>
+    );
+}
 
 function adultCutoff() {
     const d = new Date();
@@ -91,22 +138,26 @@ export default function Register({ countries }) {
     const s = strength(data.password);
 
     return (
-        <Shell backdrop>
+        <AuthStage scenes={CHAPTERS.map((c) => c.scene)} scene={step} aside={<Chapter step={step} />} kicker={CHAPTERS[step].kicker}>
             <Head title="Create account" />
-            <Card>
-                <p className="text-xs text-muted">Step {step + 1} of {STEPS.length}</p>
-                <div className="mt-2 flex gap-1" aria-hidden>
-                    {STEPS.map((_, i) => <span key={i} className={`h-1 flex-1 rounded ${i <= step ? 'bg-amber' : 'bg-surface-2'}`} />)}
-                </div>
-                <h1 className="mb-6 mt-4 font-display text-2xl">{STEPS[step].title}</h1>
+                    <ol className="mt-2 flex items-center gap-2 lg:mt-0" aria-label="Registration steps">
+                        {STEPS.map((st, i) => (
+                            <li key={st.title} className="flex flex-1 items-center gap-2" aria-current={i === step ? 'step' : undefined}>
+                                <span className={`flex size-8 shrink-0 items-center justify-center rounded-full border text-sm font-semibold transition-colors ${i < step ? 'border-amber bg-amber text-bg' : i === step ? 'border-amber text-amber' : 'border-surface-2 text-muted'}`}>{i < step ? '✓' : i + 1}</span>
+                                <span className={`hidden text-sm sm:inline ${i === step ? 'text-text' : 'text-muted'}`}>{st.label}</span>
+                                {i < STEPS.length - 1 && <span className={`h-px flex-1 ${i < step ? 'bg-amber' : 'bg-surface-2'}`} />}
+                            </li>
+                        ))}
+                    </ol>
+                    <h1 className="mb-8 mt-8 font-display text-3xl sm:text-4xl">{STEPS[step].title}</h1>
 
-                <form onSubmit={submit} className="space-y-4" noValidate>
+                <form onSubmit={submit} className="space-y-5" noValidate>
                     {step === 0 && (<>
                         <Field label="Email" error={errors.email}>
-                            <input type="email" autoComplete="email" className={inputClass} {...bind('email')} />
+                            <input type="email" autoComplete="email" className={field} {...bind('email')} />
                         </Field>
                         <Field label="Password" error={errors.password} hint="At least 8 characters, letters and digits">
-                            <input type="password" autoComplete="new-password" className={inputClass} {...bind('password')} />
+                            <input type="password" autoComplete="new-password" className={field} {...bind('password')} />
                             {data.password && (
                                 <span className="mt-2 flex gap-1" aria-label={['Weak', 'Fair', 'Good', 'Strong'][s]}>
                                     {[1, 2, 3].map((i) => <span key={i} className={`h-1 flex-1 rounded ${i <= s ? (s === 3 ? 'bg-abyss-2' : 'bg-amber') : 'bg-surface-2'}`} />)}
@@ -116,32 +167,36 @@ export default function Register({ countries }) {
                     </>)}
 
                     {step === 1 && (<>
-                        <Field label="Name" error={errors.name}><input autoComplete="given-name" className={inputClass} {...bind('name')} /></Field>
-                        <Field label="Surname" error={errors.surname}><input autoComplete="family-name" className={inputClass} {...bind('surname')} /></Field>
+                        <div className="grid gap-5 sm:grid-cols-2">
+                            <Field label="Name" error={errors.name}><input autoComplete="given-name" className={field} {...bind('name')} /></Field>
+                            <Field label="Surname" error={errors.surname}><input autoComplete="family-name" className={field} {...bind('surname')} /></Field>
+                        </div>
                         <Field label="Phone number" error={errors.phone}>
                             <span className="flex gap-2">
-                                <select aria-label="Country code" className={`${inputClass} !w-28`} value={data.dial} onChange={(e) => setData('dial', e.target.value)}>
+                                <select aria-label="Country code" className={`${field} !w-32`} value={data.dial} onChange={(e) => setData('dial', e.target.value)}>
                                     <option value="">+</option>
                                     {dialOptions.map(({ code, dial }) => <option key={dial} value={dial}>{`+${dial} (${code})`}</option>)}
                                 </select>
-                                <input type="tel" autoComplete="tel-national" className={inputClass} {...bind('phone')} />
+                                <input type="tel" autoComplete="tel-national" className={field} {...bind('phone')} />
                             </span>
                         </Field>
                         <Field label="Date of birth" error={errors.date_of_birth}>
-                            <input type="date" max={adultCutoff()} autoComplete="bday" className={inputClass} {...bind('date_of_birth')} />
+                            <input type="date" max={adultCutoff()} autoComplete="bday" className={field} {...bind('date_of_birth')} />
                         </Field>
                     </>)}
 
                     {step === 2 && (<>
-                        <Field label="Street, house number, apartment" error={errors.street}><input autoComplete="street-address" className={inputClass} {...bind('street')} /></Field>
-                        <Field label="City" error={errors.city}><input autoComplete="address-level2" className={inputClass} {...bind('city')} /></Field>
+                        <Field label="Street, house number, apartment" error={errors.street}><input autoComplete="street-address" className={field} {...bind('street')} /></Field>
+                        <div className="grid gap-5 sm:grid-cols-2">
+                            <Field label="City" error={errors.city}><input autoComplete="address-level2" className={field} {...bind('city')} /></Field>
+                            <Field label="Post code" error={errors.post_code}><input autoComplete="postal-code" className={field} {...bind('post_code')} /></Field>
+                        </div>
                         <Field label="Country" error={errors.country}>
-                            <select autoComplete="country" className={inputClass} {...bind('country')}>
+                            <select autoComplete="country" className={field} {...bind('country')}>
                                 <option value="">Select country…</option>
                                 {countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
                             </select>
                         </Field>
-                        <Field label="Post code" error={errors.post_code}><input autoComplete="postal-code" className={inputClass} {...bind('post_code')} /></Field>
                         <div>
                             <label className="flex items-start gap-2 text-sm">
                                 <input type="checkbox" className="mt-1" checked={data.terms} onChange={(e) => setData('terms', e.target.checked)} />
@@ -154,14 +209,13 @@ export default function Register({ countries }) {
                     </>)}
 
                     <div className="flex gap-3 pt-2">
-                        {step > 0 && <Button type="button" variant="ghost" onClick={() => setStep(step - 1)}>Back</Button>}
+                        {step > 0 && <Button type="button" variant="ghost" className={authButton} onClick={() => setStep(step - 1)}>Back</Button>}
                         {step < STEPS.length - 1
-                            ? <Button type="button" className="flex-1" onClick={() => stepValid() && setStep(step + 1)}>Next</Button>
-                            : <Button type="submit" className="flex-1" disabled={!data.terms || processing}>Create account</Button>}
+                            ? <Button type="button" className={`${authButton} flex-1`} onClick={() => stepValid() && setStep(step + 1)}>Next</Button>
+                            : <Button type="submit" className={`${authButton} flex-1`} disabled={!data.terms || processing}>Create account</Button>}
                     </div>
                 </form>
-                <p className="mt-4 text-sm text-muted">Already have an account? <Link href="/login">Log in</Link></p>
-            </Card>
-        </Shell>
+                    <p className="mt-6 text-sm text-muted">Already have an account? <Link href="/login">Log in</Link></p>
+        </AuthStage>
     );
 }

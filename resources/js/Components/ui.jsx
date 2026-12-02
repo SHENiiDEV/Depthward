@@ -104,16 +104,10 @@ export function SiteLayout({ children }) {
     );
 }
 
-export function Shell({ children, backdrop = false }) {
+export function Shell({ children }) {
     const { flash } = usePage().props;
     return (
         <div className="relative isolate flex min-h-screen flex-col">
-            {backdrop && (
-                <div className="absolute inset-0 -z-10 overflow-hidden" aria-hidden>
-                    <img src="/art/scenes/gate.webp" alt="" decoding="async" className="h-full w-full object-cover opacity-70" />
-                    <div className="absolute inset-0 bg-gradient-to-b from-bg/60 via-bg/30 to-bg" />
-                </div>
-            )}
             <header className="flex items-center justify-between px-4 py-4">
                 <Link href="/" aria-label="Depthward home" className="no-underline"><Logo /></Link>
             </header>
