@@ -5,17 +5,17 @@
 Как всё устроено на сервере:
 
 ```
-браузер ──HTTPS──> nginx ──> php8.4-fpm ──> Laravel (/var/www/depthward)
+браузер ──HTTPS──> nginx ──> php8.4-fpm ──> Laravel (/var/www/depth-ward.com)
                                    │
-                                   ├─ SQLite: database/database.sqlite
+                                   ├─ SQLite: storage/database.sqlite
                                    └─ очередь писем (таблица jobs)
                                             ▲
              systemd: depthward-queue ──────┘  отправляет письма через mail.privateemail.com:465
 ```
 
-Все письма (приветствие, сброс пароля, чеки) уходят **через очередь**. Без запущенного `depthward-queue` они не отправятся, поэтому шаг 9 обязателен.
+Все письма (приветствие, сброс пароля, чеки) уходят **через очередь**. Без запущенного `depthward-queue` они не отправятся, поэтому шаг 8 обязателен.
 
-Команды ниже рассчитаны на Ubuntu/Debian. Пользователь деплоя называется `deploy`. Если вы работаете под другим, замените имя.
+Команды ниже рассчитаны на Ubuntu/Debian. Сайт лежит в `/var/www/depth-ward.com`, команды выполняются от `root`.
 
 ---
 
@@ -63,50 +63,28 @@ curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt in
 php -m | grep -E 'pdo_sqlite|gd|mbstring|intl|bcmath|curl|zip'
 ```
 
-## 3. Пользователь и папка
+## 3. Код
+
+Репозиторий публичный, клонируем по HTTPS. Все команды дальше выполняются от `root` (или через `sudo -i`).
+
+Сейчас вся работа лежит в ветке `claude/magical-volta-018zij`. Удобнее сначала влить её в `main` и деплоить `main`. Если хотите выкатить ветку как есть, подставьте её имя вместо `main`.
 
 ```bash
-sudo adduser --disabled-password --gecos "" deploy
+git clone --branch main https://github.com/SHENiiDEV/Depthward.git /var/www/depth-ward.com
 ```
 ```bash
-sudo usermod -aG www-data deploy
-```
-```bash
-sudo mkdir -p /var/www/depthward && sudo chown deploy:www-data /var/www/depthward
+cd /var/www/depth-ward.com
 ```
 
-Дальше всё делается от имени `deploy`:
-```bash
-sudo -iu deploy
-```
+**Кто чем владеет.** Код принадлежит `root`, поэтому PHP не может его изменить, даже если в приложении найдётся уязвимость. Писать `www-data` (под ним работают PHP-FPM и очередь) может только туда, где это нужно: `storage` (там же лежит файл базы SQLite) и `bootstrap/cache`. Команды `artisan` запускаем от `www-data`, чтобы кэш, логи и база всегда оставались его файлами.
 
-## 4. Код
-
-Репозиторий приватный, поэтому на сервере нужен deploy key.
-
-```bash
-ssh-keygen -t ed25519 -C "depthward-vps" -f ~/.ssh/id_ed25519 -N ""
-```
-```bash
-cat ~/.ssh/id_ed25519.pub
-```
-
-Добавьте этот ключ в GitHub: репозиторий → Settings → Deploy keys → *Add deploy key*, только чтение. Затем клонируйте ветку, которую выкатываете. Сейчас вся работа лежит в `claude/magical-volta-018zij`. Удобнее сначала влить её в `main` и деплоить `main`.
-
-```bash
-git clone --branch main git@github.com:SHENiiDEV/Depthward.git /var/www/depthward
-```
-```bash
-cd /var/www/depthward
-```
-
-## 5. .env
+## 4. .env
 
 ```bash
 cp .env.production.example .env
 ```
 ```bash
-chmod 640 .env
+chown root:www-data .env && chmod 640 .env
 ```
 
 Откройте `.env` (`nano .env`) и заполните строки с пометкой `FILL IN`:
@@ -119,46 +97,43 @@ chmod 640 .env
 openssl rand -hex 32
 ```
 
-`APP_KEY` сгенерируется на шаге 6. Если пароль почты содержит `#`, пробелы или кавычки, возьмите его в двойные кавычки: `MAIL_PASSWORD="..."`.
+`APP_KEY` сгенерируется на шаге 5. Если пароль почты содержит `#`, пробелы или кавычки, возьмите его в двойные кавычки: `MAIL_PASSWORD="..."`.
 
-## 6. Установка
+## 5. Установка
+
+Зависимости и сборка от `root`:
 
 ```bash
-composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction
-```
-```bash
-php artisan key:generate --force
-```
-```bash
-touch database/database.sqlite
-```
-```bash
-php artisan migrate --force
+COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction
 ```
 ```bash
 npm ci --no-audit --no-fund && npm run build
 ```
-```bash
-php artisan optimize
-```
 
-Права: PHP-FPM (`www-data`) должен писать в `storage`, `bootstrap/cache` и в папку `database`, потому что SQLite создаёт рядом с базой служебные файлы.
+Права для `www-data` и пустая база:
 
 ```bash
-chgrp -R www-data storage bootstrap/cache database && chmod -R ug+rwX storage bootstrap/cache database
+touch storage/database.sqlite
 ```
 ```bash
-find storage bootstrap/cache database -type d -exec chmod g+s {} +
+chown -R www-data:www-data storage bootstrap/cache && chmod -R ug+rwX storage bootstrap/cache
+```
+
+`.env` записывает только `root`, поэтому ключ генерируем от `root`, а дальше работаем от `www-data`:
+
+```bash
+php artisan key:generate --force
 ```
 ```bash
-chgrp www-data .env
+sudo -u www-data php artisan migrate --force
+```
+```bash
+sudo -u www-data php artisan optimize
 ```
 
-`g+s` нужен, чтобы новые файлы (логи, кэш) сразу получали группу `www-data`, кто бы их ни создал: вы под `deploy` или воркер очереди. Добавьте `umask 002` в `~/.bashrc` пользователя `deploy`, тогда эти файлы будут доступны группе на запись.
+## 6. nginx
 
-## 7. nginx
-
-Выйдите из `deploy` (`exit`) и создайте `/etc/nginx/sites-available/depthward`:
+Создайте `/etc/nginx/sites-available/depth-ward.com`:
 
 ```nginx
 server {
@@ -166,7 +141,7 @@ server {
     listen [::]:80;
     server_name depth-ward.com www.depth-ward.com;
 
-    root /var/www/depthward/public;
+    root /var/www/depth-ward.com/public;
     index index.php;
     charset utf-8;
     client_max_body_size 8m;
@@ -214,21 +189,21 @@ server {
 ```
 
 ```bash
-sudo ln -s /etc/nginx/sites-available/depthward /etc/nginx/sites-enabled/
+ln -s /etc/nginx/sites-available/depth-ward.com /etc/nginx/sites-enabled/
 ```
 ```bash
-sudo nginx -t && sudo systemctl reload nginx
+nginx -t && systemctl reload nginx
 ```
 
-## 8. HTTPS
+## 7. HTTPS
 
 ```bash
-sudo certbot --nginx -d depth-ward.com -d www.depth-ward.com --redirect
+certbot --nginx -d depth-ward.com -d www.depth-ward.com --redirect
 ```
 
 Certbot сам добавит блок на 443 и редирект с http. После этого сайт должен открываться по `https://depth-ward.com`. Cookie сессии работают только по HTTPS (`SESSION_SECURE_COOKIE=true`), поэтому по http войти не получится, и это нормально.
 
-## 9. Очередь писем (обязательно)
+## 8. Очередь писем (обязательно)
 
 Создайте `/etc/systemd/system/depthward-queue.service`:
 
@@ -240,7 +215,7 @@ After=network.target
 [Service]
 User=www-data
 Group=www-data
-WorkingDirectory=/var/www/depthward
+WorkingDirectory=/var/www/depth-ward.com
 ExecStart=/usr/bin/php artisan queue:work --sleep=3 --tries=3 --backoff=30 --max-time=3600
 Restart=always
 RestartSec=5
@@ -250,7 +225,7 @@ WantedBy=multi-user.target
 ```
 
 ```bash
-sudo systemctl daemon-reload && sudo systemctl enable --now depthward-queue
+systemctl daemon-reload && systemctl enable --now depthward-queue
 ```
 ```bash
 systemctl status depthward-queue --no-pager
@@ -258,26 +233,26 @@ systemctl status depthward-queue --no-pager
 
 `--max-time=3600` перезапускает воркер раз в час, а `deploy.sh` перезапускает его после каждого обновления.
 
-## 10. Планировщик
+## 9. Планировщик
 
-Сейчас запланированных задач нет. Строку можно добавить заранее, чтобы будущие задачи заработали сами (`sudo crontab -u www-data -e`):
+Сейчас запланированных задач нет. Строку можно добавить заранее, чтобы будущие задачи заработали сами (`crontab -u www-data -e`):
 
 ```
-* * * * * cd /var/www/depthward && php artisan schedule:run >> /dev/null 2>&1
+* * * * * cd /var/www/depth-ward.com && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-## 11. Проверка почты
+## 10. Проверка почты
 
 Отправьте тестовое письмо на свой адрес. Оно идёт напрямую, без очереди, так что проверяется сам SMTP:
 
 ```bash
-cd /var/www/depthward && sudo -u www-data php artisan tinker --execute 'Mail::raw("Depthward mail works.", fn ($m) => $m->to("you@example.com")->subject("Depthward test"));'
+cd /var/www/depth-ward.com && sudo -u www-data php artisan tinker --execute 'Mail::raw("Depthward mail works.", fn ($m) => $m->to("you@example.com")->subject("Depthward test"));'
 ```
 
 Затем зарегистрируйтесь на сайте: письмо с подтверждением должно прийти в течение минуты, оно идёт уже через очередь. Если письма нет:
 
 ```bash
-tail -n 50 /var/www/depthward/storage/logs/laravel-$(date +%F).log
+tail -n 50 /var/www/depth-ward.com/storage/logs/laravel-$(date +%F).log
 ```
 ```bash
 journalctl -u depthward-queue -n 50 --no-pager
@@ -285,9 +260,9 @@ journalctl -u depthward-queue -n 50 --no-pager
 
 Частые причины:
 - неверный пароль, тогда в логе будет `535 Authentication failed`;
-- провайдер VPS блокирует исходящий порт 465. В этом случае поставьте `MAIL_PORT=587` и `MAIL_SCHEME=smtp`, затем выполните `php artisan optimize` и `sudo systemctl restart depthward-queue`.
+- провайдер VPS блокирует исходящий порт 465. В этом случае поставьте `MAIL_PORT=587` и `MAIL_SCHEME=smtp`, затем выполните `sudo -u www-data php artisan optimize` и `systemctl restart depthward-queue`.
 
-## 12. Чек-лист после запуска
+## 11. Чек-лист после запуска
 
 - `https://depth-ward.com` открывается, замок в браузере зелёный, `http://` и `www.` перенаправляют на основной адрес;
 - регистрация проходит, письмо приходит и не попадает в спам;
@@ -296,40 +271,33 @@ journalctl -u depthward-queue -n 50 --no-pager
 - превью ссылки в Telegram показывает картинку с логотипом;
 - `APP_DEBUG=false`: несуществующий адрес показывает обычную страницу 404, без трассировки.
 
-## 13. Обновления
-
-На сервере, от имени `deploy`:
+## 12. Обновления
 
 ```bash
-cd /var/www/depthward && ./deploy.sh
+cd /var/www/depth-ward.com && ./deploy.sh
 ```
 
-Скрипт:
+Скрипт запускается от `root`:
 1. переводит сайт в режим обслуживания;
 2. забирает код;
 3. ставит зависимости;
 4. собирает фронтенд;
-5. применяет миграции;
-6. обновляет кэши;
+5. возвращает права `www-data` на `storage` и `bootstrap/cache`;
+6. применяет миграции и обновляет кэши от `www-data`;
 7. перезапускает очередь;
 8. открывает сайт.
 
-## 14. Бэкапы
+## 13. Бэкапы
 
-База — один файл. Копия каждую ночь, хранение 14 дней (`crontab -u deploy -e`):
+База — один файл. Копия каждую ночь, хранение 14 дней (`crontab -e` от `root`):
 
 ```
-15 3 * * * mkdir -p /var/backups/depthward && sqlite3 /var/www/depthward/database/database.sqlite ".backup '/var/backups/depthward/db-$(date +\%F).sqlite'" && find /var/backups/depthward -name 'db-*.sqlite' -mtime +14 -delete
-```
-
-Папке нужен владелец `deploy`:
-```bash
-sudo mkdir -p /var/backups/depthward && sudo chown deploy /var/backups/depthward
+15 3 * * * mkdir -p /var/backups/depth-ward.com && sqlite3 /var/www/depth-ward.com/storage/database.sqlite ".backup '/var/backups/depth-ward.com/db-$(date +\%F).sqlite'" && find /var/backups/depth-ward.com -name 'db-*.sqlite' -mtime +14 -delete
 ```
 
 Хорошо бы иногда копировать бэкапы с сервера к себе или в облако.
 
-## 15. Перед тем как принимать деньги
+## 14. Перед тем как принимать деньги
 
 - **Оплата.** В проекте пока только тестовый шлюз. На проде он покупки не принимает: магазин показывает «Purchases are not open yet», а тестовая страница оплаты отдаёт 404. Когда появится договор с платёжным провайдером, нужно подключить его драйвер и сменить `PAYMENT_DRIVER`. Ставить `PAYMENT_ALLOW_TEST=true` на публичном сайте нельзя: тогда любой игрок сможет «оплатить» кристаллы кнопкой.
 - **Юридические тексты** (Terms, Privacy, Refund, Cookies) — это шаблоны. Их должен проверить юрист под вашу страну регистрации и провайдера.
