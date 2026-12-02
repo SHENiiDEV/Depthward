@@ -109,3 +109,7 @@ body {
 /* Depth gauge: the marker flares when the descent enters a new layer. */
 @keyframes depth-flare { 0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(3); opacity: 0; } }
 .depth-flare { animation: depth-flare 0.9s ease-out both; }
+
+/* Registration: each chapter of the story panel slides in. */
+@keyframes register-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.register-in { animation: register-in 0.6s ease-out both; }
