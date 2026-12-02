@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Http\Controllers\ShopController;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -10,11 +11,11 @@ class Order extends Model
     /** Letters and digits that cannot be confused with each other (no 0/O, 1/I/L). */
     private const ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 
-    protected $fillable = ['user_id', 'product', 'amount', 'currency', 'status', 'gateway', 'gateway_id', 'paid_at'];
+    protected $fillable = ['user_id', 'product', 'amount', 'currency', 'grants', 'status', 'gateway', 'gateway_id', 'paid_at'];
 
     protected function casts(): array
     {
-        return ['paid_at' => 'datetime', 'billing' => 'array'];
+        return ['paid_at' => 'datetime', 'billing' => 'array', 'grants' => 'array'];
     }
 
     protected static function booted(): void
@@ -31,7 +32,23 @@ class Order extends Model
 
     public function productName(): string
     {
-        return config("shop.products.{$this->product}.name", $this->product);
+        return $this->product === 'custom' ? 'Custom order' : config("shop.products.{$this->product}.name", $this->product);
+    }
+
+    /**
+     * What the order delivers: the snapshot taken when it was placed, or the catalogue for older orders.
+     *
+     * @return array<string, mixed>
+     */
+    public function deliverables(): array
+    {
+        return $this->grants ?? config("shop.products.{$this->product}.grants", []);
+    }
+
+    /** @return list<string> */
+    public function contents(): array
+    {
+        return ShopController::describe($this->deliverables());
     }
 
     public function hasInvoice(): bool

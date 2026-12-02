@@ -32,7 +32,7 @@ class OrderFulfiller
             }
 
             $user = User::lockForUpdate()->findOrFail($order->user_id);
-            $this->grant($user, config("shop.products.{$order->product}"));
+            $this->grant($user, $order->deliverables());
             $order->forceFill([
                 'status' => 'paid', 'paid_at' => now(),
                 'invoice_number' => Order::nextInvoiceNumber(now()->year),
@@ -53,9 +53,8 @@ class OrderFulfiller
         return $paid;
     }
 
-    private function grant(User $user, array $product): void
+    private function grant(User $user, array $g): void
     {
-        $g = $product['grants'];
         foreach (['crystals', 'scrolls', 'runes', 'gold'] as $field) {
             if (isset($g[$field])) {
                 $user->$field += $g[$field];

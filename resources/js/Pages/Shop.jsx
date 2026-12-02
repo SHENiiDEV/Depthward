@@ -2,6 +2,7 @@ import { Head, router, usePage } from '@inertiajs/react';
 import { useCallback, useEffect, useState } from 'react';
 import { ShopScene } from '../Components/Scenes';
 import { ShopArt, PurchaseCelebration } from '../Components/shop/ShopArt';
+import CustomOrder from '../Components/shop/CustomOrder';
 import { money } from '../money';
 import GameLayout from '../Layouts/GameLayout';
 import Icon, { Amount } from '../Components/Icon';
@@ -25,10 +26,10 @@ function BuyButton({ product, currency, blocked, onBuy, className = '', tone = '
     );
 }
 
-function SectionTitle({ title, children }) {
+function SectionTitle({ title, children, id }) {
     return (
         <div className="mb-3 mt-9 flex items-end justify-between gap-3">
-            <h2 className="font-display text-xl">{title}</h2>
+            <h2 id={id} className="font-display text-xl">{title}</h2>
             {children && <p className="text-right text-xs text-muted">{children}</p>}
         </div>
     );
@@ -117,7 +118,7 @@ function ConfirmDialog({ product, currency, testMode, busy, onCancel, onPay }) {
     );
 }
 
-export default function Shop({ products, currency, comingSoon, premiumUntil, dailyAvailable, dailyCrystals, premiumPerks, emailVerified, paymentsOpen = true, testMode = false }) {
+export default function Shop({ products, currency, comingSoon, premiumUntil, dailyAvailable, dailyCrystals, premiumPerks, emailVerified, paymentsOpen = true, testMode = false, custom }) {
     const { errors, flash, resources } = usePage().props;
     const [confirm, setConfirm] = useState(null);
     const [busy, setBusy] = useState(false);
@@ -127,7 +128,7 @@ export default function Shop({ products, currency, comingSoon, premiumUntil, dai
     const blocked = !emailVerified || !paymentsOpen;
     const by = (key) => products.find((p) => p.key === key);
     const group = (g) => products.filter((p) => p.group === g);
-    const pay = () => router.post('/shop/buy', { product: confirm.key }, { onStart: () => setBusy(true), onFinish: () => { setBusy(false); setConfirm(null); } });
+    const pay = () => router.post('/shop/buy', { product: confirm.key, ...(confirm.items ? { items: confirm.items } : {}) }, { onStart: () => setBusy(true), onFinish: () => { setBusy(false); setConfirm(null); } });
     const cancel = useCallback(() => setConfirm(null), []);
     const closeCelebration = useCallback(() => setPurchase(null), []);
 
@@ -207,6 +208,9 @@ export default function Shop({ products, currency, comingSoon, premiumUntil, dai
             <ul className="grid grid-cols-2 gap-3 pt-2 sm:grid-cols-3">
                 {crystals.map((p) => <CrystalTier key={p.key} product={p} {...props} bonus={bonusOf(p)} best={p.key === bestKey && bonusOf(p) > 0} />)}
             </ul>
+
+            <SectionTitle id="custom-title" title="Build your own">Any amount, one order</SectionTitle>
+            <CustomOrder custom={custom} {...props} />
 
             {starter?.disabled && <p className="mt-6 flex items-center gap-3 rounded-xl bg-surface p-3 text-sm text-muted"><ShopArt product="starter" size={40} className="size-10 opacity-60" />{starter.name}: already purchased on this account.</p>}
 

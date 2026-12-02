@@ -2,7 +2,6 @@
 
 namespace App\Payments;
 
-use App\Http\Controllers\ShopController;
 use App\Models\Order;
 use Barryvdh\DomPDF\Facade\Pdf;
 
@@ -13,7 +12,7 @@ class InvoicePdf
     {
         return Pdf::loadView('pdf.invoice', [
             'order' => $order,
-            'contents' => ShopController::describe(config("shop.products.{$order->product}.grants", [])),
+            'contents' => $order->contents(),
             'seller' => config('company'),
         ])->setPaper('a4')->output();
     }
