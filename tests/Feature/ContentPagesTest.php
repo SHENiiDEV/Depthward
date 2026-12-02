@@ -41,6 +41,6 @@ class ContentPagesTest extends TestCase
     {
         $this->get('/about')->assertOk()->assertInertia(fn ($p) => $p->component('Content/Article')->where('article.meta.slug', 'about'));
         $this->get('/faq')->assertOk()->assertInertia(fn ($p) => $p->component('Content/Faq')
-            ->where('groups.2.items.1.a', fn (string $a) => str_contains($a, (string) config('progression.summon.pity'))));
+            ->where('groups.2.items.1.a', fn ($a) => str_contains(collect($a)->implode(' '), 'by the '.config('progression.summon.pity').'th summon')));
     }
 }

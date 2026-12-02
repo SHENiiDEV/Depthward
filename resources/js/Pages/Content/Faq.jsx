@@ -29,7 +29,7 @@ export default function Faq({ groups }) {
                                             {q}
                                             <span aria-hidden className="text-xl text-amber transition-transform duration-200 group-open:rotate-45">+</span>
                                         </summary>
-                                        <p className="mt-2 leading-relaxed text-muted">{a}</p>
+                                        <div className="mt-3 space-y-3 leading-relaxed text-muted">{a.map((para) => <p key={para}>{para}</p>)}</div>
                                     </details>
                                 ))}
                             </div>
