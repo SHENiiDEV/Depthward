@@ -149,6 +149,8 @@ server {
     add_header X-Frame-Options "SAMEORIGIN" always;
     add_header X-Content-Type-Options "nosniff" always;
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header Cross-Origin-Opener-Policy "same-origin" always;
 
     # www → основной домен
     if ($host = www.depth-ward.com) { return 301 https://depth-ward.com$request_uri; }
@@ -164,8 +166,8 @@ server {
         try_files $uri =404;
     }
 
-    # Арт, кадры шапки, трейлер и иконки.
-    location ~* ^/art/|\.(?:ico|png|svg|webp|jpg|mp4|webm|webmanifest)$ {
+    # Арт, кадры шапки, трейлер, шрифты и иконки.
+    location ~* ^/(?:art|fonts)/|\.(?:ico|png|svg|webp|jpg|mp4|webm|woff2|webmanifest)$ {
         expires 30d;
         add_header Cache-Control "public";
         try_files $uri =404;
@@ -184,7 +186,7 @@ server {
     location ~ /\.(?!well-known).* { deny all; }
 
     gzip on;
-    gzip_types text/css application/javascript application/json image/svg+xml;
+    gzip_types text/css application/javascript application/json image/svg+xml application/manifest+json;
 }
 ```
 

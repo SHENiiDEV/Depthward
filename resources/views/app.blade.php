@@ -19,14 +19,22 @@
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="{{ asset('art/landing/og-image.jpg') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/cinzel-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     @viteReactRefresh
-    @vite(['resources/css/app.css', 'resources/js/app.jsx'])
+    @if (file_exists(public_path('hot')))
+        @vite(['resources/css/app.css', 'resources/js/app.jsx'])
+    @else
+        {{-- The stylesheet is small (about 11 KB compressed), so it is inlined: no request blocks the first paint. --}}
+        <style>{!! Vite::content('resources/css/app.css') !!}</style>
+        @vite('resources/js/app.jsx')
+    @endif
     @inertiaHead
 </head>
 <body>
+    @if (request()->routeIs('home'))
+        @include('partials.boot-hero')
+    @endif
     @inertia
 </body>
 </html>

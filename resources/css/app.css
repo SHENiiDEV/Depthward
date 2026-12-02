@@ -1,5 +1,12 @@
 @import 'tailwindcss';
 
+/* Self-hosted fonts (OFL, latin subset): no third-party request blocks the first paint. */
+@font-face { font-family: 'Cinzel'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/cinzel-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Cinzel'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/cinzel-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/inter-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/inter-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fonts/inter-latin-600-normal.woff2') format('woff2'); }
+
 @theme {
     --color-bg: #07080d;
     --color-surface: #12141c;
@@ -113,3 +120,6 @@ body {
 /* Registration: each chapter of the story panel slides in. */
 @keyframes register-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 .register-in { animation: register-in 0.6s ease-out both; }
+
+/* Below-the-fold landing sections: the browser skips their layout and paint until they near the screen. */
+.cv-auto { content-visibility: auto; contain-intrinsic-size: auto 900px; }

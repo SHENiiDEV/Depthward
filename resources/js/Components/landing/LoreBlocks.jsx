@@ -21,7 +21,7 @@ export function Factions({ factions }) {
     const hunter = picked && order.find((f) => factions.advantage[f] === picked);
 
     return (
-        <section className="px-4 py-24">
+        <section className="cv-auto px-4 py-24">
             <div className="mx-auto max-w-5xl">
                 <div data-fade className="mx-auto max-w-2xl text-center">
                     <h2 className="font-display text-3xl text-amber sm:text-4xl">Four factions, one circle</h2>
@@ -60,7 +60,7 @@ export function Factions({ factions }) {
 /** The live season: its name, the days left and the legendary hero every player can earn. */
 export function SeasonBlock({ season, playHref, cta }) {
     return (
-        <section className="px-4 py-16">
+        <section className="cv-auto px-4 py-16">
             <div className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl">
                 <SeasonScene className="absolute inset-0" />
                 <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-bg via-bg/80 to-transparent" />
@@ -91,7 +91,7 @@ export function SeasonBlock({ season, playHref, cta }) {
 /** Rebirth: start the descent over from the floor shown, keep the heroes, gain permanent bonuses. */
 export function Rebirth({ rebirth }) {
     return (
-        <section className="relative overflow-hidden px-4 py-24">
+        <section className="cv-auto relative overflow-hidden px-4 py-24">
             <AbyssScene className="absolute inset-0 opacity-60" />
             <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-bg via-bg/60 to-bg" />
             <div className="relative mx-auto grid max-w-5xl gap-10 md:grid-cols-2 md:items-center">
@@ -123,7 +123,7 @@ export function Faq({ pace }) {
         ['Who can play?', 'Players aged 18 and over.'],
     ];
     return (
-        <section className="px-4 py-20">
+        <section className="cv-auto px-4 py-20">
             <div className="mx-auto max-w-2xl">
                 <h2 data-fade className="text-center font-display text-3xl sm:text-4xl">Questions</h2>
                 <div className="mt-8 divide-y divide-surface-2 rounded-2xl bg-surface">
