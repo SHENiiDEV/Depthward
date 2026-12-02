@@ -8,7 +8,7 @@ import { Amount } from '../Components/Icon';
 
 const GROUPS = [['starter', 'Starter'], ['premium', 'Premium'], ['season', 'Season'], ['breakthrough', 'Breakthrough'], ['crystals', 'Crystals']];
 
-export default function Shop({ products, currency, comingSoon, premiumUntil, dailyAvailable, dailyCrystals, emailVerified }) {
+export default function Shop({ products, currency, comingSoon, premiumUntil, dailyAvailable, dailyCrystals, emailVerified, paymentsOpen = true }) {
     const { company } = usePage().props;
     const { errors } = usePage().props;
     const [confirm, setConfirm] = useState(null);
@@ -22,6 +22,7 @@ export default function Shop({ products, currency, comingSoon, premiumUntil, dai
                 <ShopScene className="h-32 w-full" />
                 <h1 className="absolute bottom-3 left-4 font-display text-2xl text-amber drop-shadow">Shop</h1>
             </div>
+            {!paymentsOpen && <p className="mt-3 rounded-lg bg-surface p-3 text-sm text-amber">Purchases are not open yet. Everything in the game can still be earned for free.</p>}
             {!emailVerified && <p className="mt-3 rounded-lg bg-surface p-3 text-sm text-danger">Confirm your email to enable purchases. Check your inbox for the Welcome email.</p>}
             {errors.product && <p role="alert" className="mt-3 text-sm text-danger">{errors.product}</p>}
 
@@ -41,7 +42,7 @@ export default function Shop({ products, currency, comingSoon, premiumUntil, dai
                             <div key={p.key} className="flex flex-col rounded-xl bg-surface p-4">
                                 <p className="font-semibold">{p.name}</p>
                                 <ul className="mt-1 flex-1 text-sm text-muted">{p.contents.map((c) => <li key={c}>• {c}</li>)}</ul>
-                                <Button className="mt-3" disabled={!!p.disabled || !emailVerified} onClick={() => setConfirm(p)}>{p.disabled ?? money(p.price, currency)}</Button>
+                                <Button className="mt-3" disabled={!!p.disabled || !emailVerified || !paymentsOpen} onClick={() => setConfirm(p)}>{p.disabled ?? money(p.price, currency)}</Button>
                             </div>
                         ))}
                     </div>

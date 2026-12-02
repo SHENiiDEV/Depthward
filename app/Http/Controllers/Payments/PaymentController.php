@@ -32,7 +32,7 @@ class PaymentController extends Controller
     /** Test gateway payment page. Exists only with PAYMENT_DRIVER=test. */
     public function testPage(Request $request, Order $order)
     {
-        abort_unless(config('payment.driver') === 'test', 404);
+        abort_unless(config('payment.driver') === 'test' && config('payment.open'), 404);
         abort_unless($order->user_id === $request->user()->id && $order->status === 'pending', 404);
 
         $payload = fn (string $status) => [

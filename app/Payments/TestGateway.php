@@ -29,6 +29,9 @@ class TestGateway implements PaymentGateway
 
     public function handleCallback(Request $request): CallbackResult
     {
+        if (! config('payment.open')) {
+            throw new InvalidCallback('Test payments are closed');
+        }
         $data = $request->validate([
             'order_id' => ['required', 'integer'], 'status' => ['required', 'in:paid,failed'],
             'gateway_id' => ['required', 'string'], 'signature' => ['required', 'string'],

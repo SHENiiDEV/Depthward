@@ -58,12 +58,16 @@ class ShopController extends Controller
             'dailyAvailable' => $user->isPremium() && (! $user->daily_claimed_at || ! $user->daily_claimed_at->isToday()),
             'dailyCrystals' => config('shop.premium.daily_crystals'),
             'emailVerified' => $user->hasVerifiedEmail(),
+            'paymentsOpen' => (bool) config('payment.open'),
         ]);
     }
 
     public function buy(Request $request, PaymentGateway $gateway)
     {
         $key = $request->validate(['product' => ['required', 'string']])['product'];
+        if (! config('payment.open')) {
+            throw ValidationException::withMessages(['product' => 'Purchases are not open yet. Please check back soon.']);
+        }
         $product = config("shop.products.$key") ?? abort(404);
         $user = $request->user();
 
