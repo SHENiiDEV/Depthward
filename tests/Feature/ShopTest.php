@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Mail\PaymentReceiptMail;
 use App\Models\Order;
 use App\Models\User;
+use App\Payments\CustomOrder;
 use App\Payments\PaymentGateway;
 use App\Payments\TestGateway;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -269,5 +270,54 @@ class ShopTest extends TestCase
         $this->assertStringContainsString($o->invoice_number.'.pdf', $res->headers->get('Content-Disposition'));
 
         $this->actingAs($this->player())->get(route('profile.invoice', $o))->assertNotFound();
+    }
+
+    public function test_a_custom_order_is_priced_per_item_and_delivers_exactly_what_was_chosen(): void
+    {
+        Mail::fake();
+        $u = $this->player(['depth' => 40]);
+        $before = $u->only('crystals', 'gold', 'scrolls', 'runes');
+        $goldPerFight = CustomOrder::goldPerFight($u);
+
+        $this->actingAs($u)->post('/shop/buy', ['product' => 'custom', 'items' => ['crystals' => 25, 'gold' => 2, 'scrolls' => 3]])->assertRedirect();
+        $order = $u->orders()->firstOrFail();
+        $this->assertSame(25 * 17 + 2 * 30 + 3 * 50, $order->amount);
+        $this->assertSame('Custom order', $order->productName());
+
+        $this->notify($order);
+        $u->refresh();
+        $this->assertSame($before['crystals'] + 250, $u->crystals);
+        $this->assertSame($before['gold'] + 20 * $goldPerFight, $u->gold);
+        $this->assertSame($before['scrolls'] + 3, $u->scrolls);
+        $this->assertSame($before['runes'], $u->runes);
+    }
+
+    public function test_a_custom_order_needs_an_item_a_minimum_total_and_stays_within_limits(): void
+    {
+        $u = $this->player();
+        $this->actingAs($u)->post('/shop/buy', ['product' => 'custom', 'items' => []])->assertSessionHasErrors('product');
+        $this->actingAs($u)->post('/shop/buy', ['product' => 'custom', 'items' => ['runes' => 1]])->assertSessionHasErrors('product');
+        $this->actingAs($u)->post('/shop/buy', ['product' => 'custom', 'items' => ['crystals' => 1001]])->assertSessionHasErrors('items.crystals');
+        $this->actingAs($u)->post('/shop/buy', ['product' => 'custom', 'items' => ['scrolls' => -2]])->assertSessionHasErrors('items.scrolls');
+        $this->assertSame(0, $u->orders()->count());
+    }
+
+    public function test_every_bundle_is_cheaper_than_its_contents_bought_one_by_one(): void
+    {
+        $items = config('shop.custom.items');
+        foreach (config('shop.products') as $key => $product) {
+            $g = $product['grants'];
+            $single = 0;
+            foreach (['crystals', 'scrolls', 'runes'] as $item) {
+                $single += ($g[$item] ?? 0) / $items[$item]['step'] * $items[$item]['cents_per_step'];
+            }
+            $single += ($g['gold_fights'] ?? 0) / $items['gold']['step'] * $items['gold']['cents_per_step'];
+            if ($single > 0 && empty($g['epic_hero']) && empty($g['premium_days']) && empty($g['season_pass'])) {
+                $this->assertLessThanOrEqual($single, $product['price'], "$key costs more than its contents one by one");
+            }
+            if (! empty($g['epic_hero'])) {
+                $this->assertLessThan($single, $product['price'], "$key costs more than its contents one by one");
+            }
+        }
     }
 }

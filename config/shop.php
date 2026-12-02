@@ -23,6 +23,21 @@ return [
         'crystals_6' => ['name' => 'Vault of Crystals', 'group' => 'crystals', 'price' => 4999, 'grants' => ['crystals' => 4000]],
     ],
 
+    /*
+     | Single items for a custom order. The player picks a number of steps of each; a step of crystals
+     | is 10 crystals, a step of gold is the gold of 10 won fights at the player's depth.
+     | Single prices are never better than the bundles above (checked by a test).
+     */
+    'custom' => [
+        'items' => [
+            'crystals' => ['label' => 'Crystals', 'step' => 10, 'cents_per_step' => 17, 'max_steps' => 1000],
+            'gold' => ['label' => 'Gold', 'step' => 10, 'cents_per_step' => 30, 'max_steps' => 50, 'per_fight' => true],
+            'scrolls' => ['label' => 'Summon scrolls', 'step' => 1, 'cents_per_step' => 50, 'max_steps' => 100],
+            'runes' => ['label' => 'Runes', 'step' => 1, 'cents_per_step' => 40, 'max_steps' => 100],
+        ],
+        'min_total' => 100, // cents
+    ],
+
     'coming_soon' => [],
 
     'premium' => ['energy_multiplier' => 1.5, 'daily_crystals' => 50, 'autofarm_max_fights' => 10],

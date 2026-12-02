@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Game\SeasonService;
+use App\Payments\CustomOrder;
 use App\Payments\PaymentAccess;
 use App\Payments\PaymentGateway;
 use Illuminate\Http\Request;
@@ -65,17 +66,30 @@ class ShopController extends Controller
             'emailVerified' => $user->hasVerifiedEmail(),
             'paymentsOpen' => PaymentAccess::isOpenFor($user),
             'testMode' => config('payment.driver') === 'test',
+            'custom' => [
+                'items' => collect(config('shop.custom.items'))->map(fn ($item, $key) => [
+                    'key' => $key, 'label' => $item['label'], 'cents' => $item['cents_per_step'], 'max' => $item['max_steps'],
+                    'per' => ($item['per_fight'] ?? false) ? $item['step'] * CustomOrder::goldPerFight($user) : $item['step'],
+                ])->values(),
+                'minTotal' => config('shop.custom.min_total'),
+            ],
         ]);
     }
 
     public function buy(Request $request, PaymentGateway $gateway)
     {
-        $key = $request->validate(['product' => ['required', 'string']])['product'];
+        $data = $request->validate(['product' => ['required', 'string'], ...CustomOrder::rules()]);
+        $key = $data['product'];
         if (! PaymentAccess::isOpenFor($request->user())) {
             throw ValidationException::withMessages(['product' => 'Purchases are not open yet. Please check back soon.']);
         }
-        $product = config("shop.products.$key") ?? abort(404);
         $user = $request->user();
+        if ($key === 'custom') {
+            $quote = CustomOrder::quote($data['items'] ?? [], $user);
+            $product = ['price' => $quote['amount'], 'grants' => $quote['grants']];
+        } else {
+            $product = config("shop.products.$key") ?? abort(404);
+        }
 
         if (! $user->hasVerifiedEmail()) {
             throw ValidationException::withMessages(['product' => 'Please confirm your email before your first purchase.']);
@@ -88,7 +102,7 @@ class ShopController extends Controller
         }
 
         $order = $user->orders()->create([
-            'product' => $key, 'amount' => $product['price'], 'currency' => config('payment.currency'),
+            'product' => $key, 'amount' => $product['price'], 'currency' => config('payment.currency'), 'grants' => $product['grants'],
             'status' => 'pending', 'gateway' => config('payment.driver'),
         ]);
 
@@ -105,10 +119,8 @@ class ShopController extends Controller
         $order = $request->user()->orders()->find($request->query('order'));
 
         if ($order?->status === 'paid') {
-            $product = config("shop.products.{$order->product}");
-
             return redirect()->route('shop')->with('purchase', [
-                'key' => $order->product, 'name' => $product['name'], 'contents' => self::describe($product['grants']),
+                'key' => $order->product, 'name' => $order->productName(), 'contents' => $order->contents(),
                 'number' => $order->number,
             ]);
         }

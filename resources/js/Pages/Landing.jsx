@@ -72,6 +72,7 @@ export default function Landing({ bestiary, summon, factions, season, rebirth, p
 
     useEffect(() => {
         if (still || !rest) return;
+        let stop = () => {};
         const ctx = gsap.context(() => {
             // Header: pinned screen, layers slide up at their own speed (half the travel on phones).
             const travel = (mobile ? 0.5 : 1) * window.innerHeight;
@@ -84,8 +85,17 @@ export default function Landing({ bestiary, summon, factions, season, rebirth, p
                 .to('[data-rift-cold]', { opacity: 1, ease: 'none', duration: 1 }, 0)
                 .to('[data-rift-fade]', { opacity: 1, ease: 'power1.inOut', duration: 0.25 }, 0.68)
                 .to('[data-rift-dim]', { opacity: 0.88, ease: 'power1.in', duration: 0.12 }, 0.86);
-            gsap.utils.toArray('[data-fade]').forEach((el) =>
-                gsap.from(el, { opacity: 0, y: 40, duration: 0.8, scrollTrigger: { trigger: el, start: 'top 95%' } }));
+            // Fade-ins follow real visibility, not positions measured up front: lazy images and
+            // content-visibility sections change height after load, which left scroll triggers too low.
+            const fades = gsap.utils.toArray('[data-fade]').filter((el) => el.getBoundingClientRect().top > innerHeight);
+            gsap.set(fades, { opacity: 0, y: 40 });
+            const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
+                if (!e.isIntersecting) return;
+                seen.unobserve(e.target);
+                gsap.to(e.target, { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out' });
+            }), { rootMargin: '0px 0px 10% 0px' });
+            fades.forEach((el) => seen.observe(el));
+            stop = () => seen.disconnect();
             // Rock layers: lighter on phones.
             gsap.utils.toArray('[data-layer]').forEach((el) =>
                 gsap.to(el, { y: (mobile ? 0.4 : 1) * -Number(el.dataset.layer), ease: 'none',
@@ -93,7 +103,7 @@ export default function Landing({ bestiary, summon, factions, season, rebirth, p
             gsap.to('[data-darken]', { opacity: 1, ease: 'none',
                 scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: true } });
         }, root);
-        return () => ctx.revert();
+        return () => { stop(); ctx.revert(); };
     }, [still, mobile, rest]);
 
     return (

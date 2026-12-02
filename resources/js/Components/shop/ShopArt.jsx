@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { sfx } from '../../sound';
 
-const ART = { starter: 'starter', premium_30: 'premium', season_pass: 'season', breakthrough_s: 'breakthrough', breakthrough_l: 'breakthrough' };
+const ART = { starter: 'starter', premium_30: 'premium', season_pass: 'season', breakthrough_s: 'breakthrough', breakthrough_l: 'breakthrough', custom: 'breakthrough' };
 
 /** Painted art for a shop product (transparent webp, 384px square). */
 export function ShopArt({ product, className = '', size = 160, eager = false }) {
