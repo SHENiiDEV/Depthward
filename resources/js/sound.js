@@ -47,6 +47,9 @@ export const sfx = {
     victory: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, { at: i * 0.11, dur: 0.25, type: 'triangle' })),
     defeat: () => [392, 330, 262].forEach((f, i) => tone(f, { at: i * 0.16, dur: 0.3, type: 'triangle', vol: 0.09 })),
     crack: () => tone(900, { dur: 0.12, type: 'square', vol: 0.03, slide: 200 }),
+    charge: (seconds = 1.6) => tone(110, { dur: seconds, type: 'sawtooth', vol: 0.035, slide: 660 }),
+    boom: () => { tone(70, { dur: 0.6, type: 'sine', vol: 0.18, slide: 30 }); tone(2400, { dur: 0.25, type: 'triangle', vol: 0.03, slide: 300 }); },
+    flip: () => tone(1300, { dur: 0.05, type: 'triangle', vol: 0.03, slide: 900 }),
     reveal: (rarity) => (RARITY_NOTES[rarity] ?? RARITY_NOTES.common).forEach((f, i) => tone(f, { at: i * 0.09, dur: 0.35, type: 'triangle', vol: 0.1 })),
     reward: () => [784, 1047].forEach((f, i) => tone(f, { at: i * 0.08, dur: 0.18, type: 'sine', vol: 0.08 })),
 };
