@@ -6,6 +6,7 @@ import BattleCanvas from '../Components/landing/BattleCanvas';
 import AbyssBoss from '../Components/landing/AbyssBoss';
 import Bestiary from '../Components/landing/Bestiary';
 import Trailer from '../Components/landing/Trailer';
+import { Factions, Faq, Rebirth, SeasonBlock } from '../Components/landing/LoreBlocks';
 import { ArenaScene, DescentScene, SeasonScene, SummonScene, TowerScene } from '../Components/Scenes';
 import FogCanvas from '../Components/landing/FogCanvas';
 import HeroCard from '../Components/landing/HeroCard';
@@ -45,7 +46,7 @@ const heroes = [
     { key: 'embris', name: 'Embris', cls: 'Warden', class: 'warden', faction: 'ashen', factionLabel: 'Ashen', rarity: 'Legendary' },
 ];
 
-export default function Landing({ bestiary, summon }) {
+export default function Landing({ bestiary, summon, factions, season, rebirth, pace }) {
     const { auth } = usePage().props;
     const root = useRef(null);
     const depthEl = useRef(null);
@@ -163,6 +164,14 @@ export default function Landing({ bestiary, summon }) {
                 </section>
 
                 <Bestiary layers={bestiary} intro={copy.depth} />
+
+                <Factions factions={factions} />
+
+                <SeasonBlock season={season} playHref={playHref} cta={copy.cta} />
+
+                <Rebirth rebirth={rebirth} />
+
+                <Faq pace={pace} />
 
                 <section className="relative overflow-hidden px-4 pb-24 pt-16 text-center">
                     <AbyssBoss still={still || mobile} />

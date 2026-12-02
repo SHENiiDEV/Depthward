@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Game\SeasonService;
 use Inertia\Inertia;
 
 class PageController extends Controller
 {
-    public function home()
+    public function home(SeasonService $seasons)
     {
+        $season = $seasons->current();
         $classes = array_keys(config('heroes.classes'));
 
         return Inertia::render('Landing', [
@@ -25,6 +27,23 @@ class PageController extends Controller
                 'pool' => collect(config('heroes.heroes'))->map(fn (array $hero, string $key) => [
                     'key' => $key, 'name' => $hero[0], 'class' => $hero[1], 'faction' => $hero[2], 'rarity' => $hero[3],
                 ])->values(),
+            ],
+            'factions' => [
+                'labels' => config('heroes.factions'),
+                'advantage' => config('heroes.advantage'),
+            ],
+            'season' => [
+                'number' => $season['number'], 'name' => $season['name'], 'daysLeft' => $season['daysLeft'], 'hero' => $season['hero'],
+                'heroLevelPass' => config('seasons.pass.hero_level_premium'), 'heroLevelFree' => config('seasons.pass.hero_level_free'),
+                'weeks' => config('seasons.weeks'),
+            ],
+            'rebirth' => [
+                'minDepth' => config('abyss.min_depth'),
+                'upgrades' => collect(config('abyss.upgrades'))->map(fn (array $upgrade) => ['name' => $upgrade['name'], 'text' => $upgrade['text']])->values(),
+            ],
+            'pace' => [
+                'offlineHours' => config('progression.offline.cap_hours'),
+                'quests' => count(config('modes.quests')),
             ],
         ]);
     }

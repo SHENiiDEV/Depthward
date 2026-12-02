@@ -23,4 +23,18 @@ class LandingTest extends TestCase
             ->has('summon.pool', count(config('heroes.heroes')))
             ->where('summon.pool.0.key', array_key_first(config('heroes.heroes'))));
     }
+
+    public function test_landing_explains_factions_season_and_rebirth_from_the_game_config(): void
+    {
+        $this->travelTo('2026-12-02');
+
+        $this->get('/')->assertOk()->assertInertia(fn ($page) => $page
+            ->where('factions.advantage', config('heroes.advantage'))
+            ->where('season.number', 1)
+            ->where('season.hero.name', config('seasons.heroes.0.0'))
+            ->where('season.heroLevelPass', config('seasons.pass.hero_level_premium'))
+            ->where('rebirth.minDepth', config('abyss.min_depth'))
+            ->has('rebirth.upgrades', count(config('abyss.upgrades')))
+            ->where('pace.offlineHours', config('progression.offline.cap_hours')));
+    }
 }
