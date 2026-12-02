@@ -43,6 +43,8 @@ export default function RiftFrames({ cfg }) {
             const s = Math.max(w / img.naturalWidth, h / img.naturalHeight);
             const dw = img.naturalWidth * s, dh = img.naturalHeight * s;
             ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+            // the first real frame is on screen: the static first screen from the HTML can go
+            document.getElementById('boot-hero')?.remove();
         };
 
         const order = loadOrder(cfg.count);

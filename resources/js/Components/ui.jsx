@@ -35,7 +35,7 @@ const FOOTER_LINKS = [
     ['Legal', [['Terms & Conditions', '/terms'], ['Privacy Policy', '/privacy'], ['Refund Policy', '/refund'], ['Cookie Policy', '/cookies']]],
 ];
 
-const PAYMENT_MARKS = [['visa', 'Visa'], ['mastercard', 'Mastercard'], ['pci-dss', 'PCI DSS compliant']];
+const PAYMENT_MARKS = [['visa', 'Visa', 248], ['mastercard', 'Mastercard', 103], ['pci-dss', 'PCI DSS compliant', 199]];
 
 export function Footer() {
     const { company } = usePage().props;
@@ -65,9 +65,9 @@ export function Footer() {
 
                 <div className="mt-10 flex flex-col gap-4 border-t border-surface-2 pt-6 md:flex-row md:items-center md:justify-between">
                     <ul className="flex flex-wrap items-center gap-3" aria-label="Accepted payments">
-                        {PAYMENT_MARKS.map(([file, label]) => (
+                        {PAYMENT_MARKS.map(([file, label, width]) => (
                             <li key={file} className="flex h-10 items-center rounded-md bg-white px-3">
-                                <img src={`/art/payments/${file}.webp`} alt={label} loading="lazy" className="h-6 w-auto" />
+                                <img src={`/art/payments/${file}.webp`} alt={label} width={width} height="80" loading="lazy" decoding="async" className="h-6 w-auto" />
                             </li>
                         ))}
                     </ul>

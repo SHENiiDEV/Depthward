@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { LogoMark } from '../Logo';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { heroDataUrl } from '../../art/heroSvg';
 import { LANDING_FRAMES, LANDING_RASTER } from '../../art/manifest';
 import { useIsMobile } from './hooks';
@@ -118,6 +118,12 @@ function RasterLayers({ layers }) {
 }
 
 export default function RiftHero({ playHref, cta, tagline, pitch, note }) {
+    // The static first screen from the HTML normally leaves when the first frame is drawn (RiftFrames);
+    // if that frame cannot load, it still leaves shortly after React has rendered the real one.
+    useEffect(() => {
+        const t = setTimeout(() => document.getElementById('boot-hero')?.remove(), 3000);
+        return () => clearTimeout(t);
+    }, []);
     return (
         <section data-rift className="relative" style={{ height: `${LANDING_FRAMES?.scroll ?? 260}vh` }}>
             <div className="sticky top-0 h-screen overflow-hidden">

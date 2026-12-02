@@ -18,7 +18,7 @@ export default function BattleCanvas({ still = false, className = 'max-w-[360px]
             ...FOES.map(([name, cls, faction], slot) => ({ key: name.startsWith('Boss') ? 'b3-boss' : `b3-${cls}`, id: `d${slot}`, side: 'd', slot, name, class: cls, faction, max: name.startsWith('Boss') ? 220 : 100 })),
         ].map((u) => ({ ...u, hp: u.max, ...scenePos(u), lunge: 0, flash: 0, dead: false, deadFor: 0, cd: 20 + Math.random() * 60, rage: 0 }));
         const sprites = loadSprites(make(), 3);
-        let units = make(), ults = [], raf, running = !still, last = performance.now(), pause = 0;
+        let units = make(), ults = [], raf = 0, running = !still, visible = false, last = performance.now(), pause = 0;
 
         const step = () => {
             for (const u of units) {
@@ -51,11 +51,15 @@ export default function BattleCanvas({ still = false, className = 'max-w-[360px]
             for (const u of units) drawHud(ctx, u);
             drawUltimates(ctx, ults, still);
             ults = ults.map((r) => ({ ...r, life: r.life - 0.03 * dt / 16 })).filter((r) => r.life > 0);
-            raf = requestAnimationFrame(loop);
+            raf = visible ? requestAnimationFrame(loop) : 0;
         };
-        const io = new IntersectionObserver(([e]) => { running = e.isIntersecting && !still; }, { threshold: 0.3 });
+        // Draw only while the canvas is on screen: no frames are spent on a battle nobody sees.
+        const io = new IntersectionObserver(([e]) => {
+            visible = e.isIntersecting;
+            running = visible && !still;
+            if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); }
+        }, { threshold: 0.05 });
         io.observe(c);
-        raf = requestAnimationFrame(loop);
         return () => { cancelAnimationFrame(raf); io.disconnect(); };
     }, [still]);
     return <canvas ref={ref} width={SCENE_W * RES} height={SCENE_H * RES} role="img" aria-label="Looped auto-battle preview" className={`mx-auto block w-full rounded-xl border border-surface-2 ${className}`} />;

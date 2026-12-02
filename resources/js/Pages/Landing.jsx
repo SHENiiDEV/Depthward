@@ -2,7 +2,7 @@ import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import Logo from '../Components/Logo';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useEffect, useRef, useState } from 'react';
+import { startTransition, useEffect, useRef, useState } from 'react';
 import BattleCanvas from '../Components/landing/BattleCanvas';
 import Bestiary from '../Components/landing/Bestiary';
 import Trailer from '../Components/landing/Trailer';
@@ -55,6 +55,10 @@ export default function Landing({ bestiary, summon, factions, season, rebirth, p
     const still = useReducedMotion();
     const mobile = useIsMobile();
     const [fx, setFx] = useState(false);
+    // The first screen renders at once; everything below follows in an interruptible transition,
+    // so building the long page never blocks the main thread in one go.
+    const [rest, setRest] = useState(false);
+    useEffect(() => { startTransition(() => setRest(true)); }, []);
     const playHref = auth.user ? '/camp' : '/register';
     const login = useForm({ email: '', password: '' });
     const heart = bestiary[bestiary.length - 1];
@@ -67,7 +71,7 @@ export default function Landing({ bestiary, summon, factions, season, rebirth, p
     }, [still, mobile]);
 
     useEffect(() => {
-        if (still) return;
+        if (still || !rest) return;
         const ctx = gsap.context(() => {
             // Header: pinned screen, layers slide up at their own speed (half the travel on phones).
             const travel = (mobile ? 0.5 : 1) * window.innerHeight;
@@ -90,7 +94,7 @@ export default function Landing({ bestiary, summon, factions, season, rebirth, p
                 scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: true } });
         }, root);
         return () => ctx.revert();
-    }, [still, mobile]);
+    }, [still, mobile, rest]);
 
     return (
         <div ref={root} className="relative">
@@ -116,6 +120,7 @@ export default function Landing({ bestiary, summon, factions, season, rebirth, p
 
                 <Trailer title={copy.trailer[0]} text={copy.trailer[1]} />
 
+                {rest && (<>
                 <section id="battle" className="relative overflow-x-clip px-4 pb-20 pt-16">
                     <div aria-hidden data-layer="120" className="absolute -left-10 top-10 h-72 w-72 rounded-full bg-abyss-1/10 blur-3xl" />
                     <div aria-hidden data-layer="220" className="absolute -right-10 top-1/2 h-80 w-80 rounded-full bg-abyss-2/10 blur-3xl" />
@@ -129,7 +134,7 @@ export default function Landing({ bestiary, summon, factions, season, rebirth, p
                     </div>
                 </section>
 
-                <section className="py-20">
+                <section className="cv-auto py-20">
                     <div data-fade className="mx-auto max-w-2xl px-4 text-center">
                         <h2 className="font-display text-3xl text-amber sm:text-4xl">{copy.squad[0]}</h2>
                         <p className="mt-3 text-lg text-muted">{copy.squad[1]}</p>
@@ -139,7 +144,7 @@ export default function Landing({ bestiary, summon, factions, season, rebirth, p
                     </div>
                 </section>
 
-                <section className="mx-auto max-w-5xl px-4 py-20">
+                <section className="cv-auto mx-auto max-w-5xl px-4 py-20">
                     <h2 data-fade className="mb-8 text-center font-display text-3xl sm:text-4xl">Modes</h2>
                     <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
                         {copy.modes.map(([t, d], i) => {
@@ -170,7 +175,7 @@ export default function Landing({ bestiary, summon, factions, season, rebirth, p
 
                 <Faq pace={pace} />
 
-                <section aria-labelledby="heart-title" className="relative overflow-hidden">
+                <section aria-labelledby="heart-title" className="cv-auto relative overflow-hidden">
                     <div className="relative mx-auto max-w-7xl">
                         <LivingArt name="boss" alt={`${heart.creatures[0].name}, the boss of ${heart.name}`} className="aspect-[4/5] w-full object-cover sm:aspect-[16/9]" />
                         <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bg via-transparent to-bg" />
@@ -183,7 +188,7 @@ export default function Landing({ bestiary, summon, factions, season, rebirth, p
                     </div>
                 </section>
 
-                <section className="px-4 pb-24 pt-10">
+                <section className="cv-auto px-4 pb-24 pt-10">
                     <div className={`mx-auto grid max-w-5xl gap-6 ${auth.user ? 'max-w-xl' : 'md:grid-cols-[1.2fr_1fr]'}`}>
                         <div className="relative overflow-hidden rounded-3xl px-6 pb-10 pt-12 text-center ring-1 ring-abyss-1/30">
                             <SummonScene className="absolute inset-0" />
@@ -211,6 +216,7 @@ export default function Landing({ bestiary, summon, factions, season, rebirth, p
                         )}
                     </div>
                 </section>
+                </>)}
             </main>
             <Footer />
         </div>
