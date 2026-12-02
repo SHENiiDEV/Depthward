@@ -42,7 +42,7 @@ class PaymentController extends Controller
         ];
 
         return Inertia::render('Payments/TestGateway', [
-            'order' => ['key' => $order->product, 'number' => $order->number(), 'product' => $order->productName(), 'amount' => $order->amount, 'currency' => $order->currency],
+            'order' => ['key' => $order->product, 'number' => $order->number, 'product' => $order->productName(), 'amount' => $order->amount, 'currency' => $order->currency],
             'paid' => $payload('paid'), 'failed' => $payload('failed'),
         ]);
     }

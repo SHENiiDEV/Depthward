@@ -186,8 +186,8 @@ class ShopTest extends TestCase
     public function test_profile_edit_and_history(): void
     {
         $u = $this->player();
-        $this->pendingOrder($u, 'crystals_1');
-        $this->actingAs($u)->get('/profile')->assertInertia(fn ($p) => $p->has('orders', 1)->where('orders.0.number', 'DW-000001'));
+        $o = $this->pendingOrder($u, 'crystals_1');
+        $this->actingAs($u)->get('/profile')->assertInertia(fn ($p) => $p->has('orders', 1)->where('orders.0.number', $o->number)->where('orders.0.invoiceUrl', null));
         $payload = ['name' => 'Grace', 'surname' => 'Hopper', 'phone' => '+1 202 555 0100', 'street' => '5 Navy St', 'city' => 'Arlington', 'country' => 'US', 'post_code' => '22202'];
         $this->actingAs($u)->post('/profile', $payload)->assertSessionHasNoErrors();
         $this->assertSame('+12025550100', $u->fresh()->phone);
@@ -209,5 +209,65 @@ class ShopTest extends TestCase
         $this->assertFalse($gw->refund($o));
         $o->update(['status' => 'paid']);
         $this->assertTrue($gw->refund($o));
+    }
+
+    public function test_order_numbers_are_random_and_invoices_are_numbered_in_sequence(): void
+    {
+        Mail::fake();
+        $u = $this->player();
+        $first = $this->pendingOrder($u, 'crystals_1');
+        $second = $this->pendingOrder($u, 'crystals_2');
+
+        $this->assertMatchesRegularExpression('/^DW-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/', $first->number);
+        $this->assertNotSame($first->number, $second->number);
+
+        $this->notify($second);
+        $this->notify($first);
+        $year = now()->year;
+        $this->assertSame("INV-{$year}-000001", $second->fresh()->invoice_number);
+        $this->assertSame("INV-{$year}-000002", $first->fresh()->invoice_number);
+        $this->assertSame($u->email, $first->fresh()->billing['email']);
+    }
+
+    public function test_declined_orders_get_no_invoice(): void
+    {
+        $u = $this->player();
+        $o = $this->pendingOrder($u, 'crystals_1');
+        $this->notify($o, 'failed');
+
+        $this->assertNull($o->fresh()->invoice_number);
+        $this->actingAs($u)->get(route('profile.invoice', $o))->assertNotFound();
+    }
+
+    public function test_receipt_email_carries_the_pdf_invoice(): void
+    {
+        Mail::fake();
+        $u = $this->player();
+        $o = $this->pendingOrder($u, 'starter');
+        $this->notify($o);
+
+        Mail::assertQueued(PaymentReceiptMail::class, function (PaymentReceiptMail $mail) use ($o) {
+            [$invoice] = $mail->attachments();
+            $pdf = $invoice->attachWith(fn () => null, fn ($data) => $data());
+
+            return $invoice->as === "Depthward-{$o->fresh()->invoice_number}.pdf"
+                && $invoice->mime === 'application/pdf'
+                && str_starts_with($pdf, '%PDF');
+        });
+    }
+
+    public function test_invoice_downloads_from_the_profile_only_for_its_owner(): void
+    {
+        $u = $this->player();
+        $o = $this->pendingOrder($u, 'crystals_3');
+        $this->notify($o);
+        $o->refresh();
+
+        $this->actingAs($u)->get('/profile')->assertInertia(fn ($p) => $p->where('orders.0.invoiceUrl', route('profile.invoice', $o)));
+        $res = $this->actingAs($u)->get(route('profile.invoice', $o))->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF', $res->getContent());
+        $this->assertStringContainsString($o->invoice_number.'.pdf', $res->headers->get('Content-Disposition'));
+
+        $this->actingAs($this->player())->get(route('profile.invoice', $o))->assertNotFound();
     }
 }

@@ -33,7 +33,16 @@ class OrderFulfiller
 
             $user = User::lockForUpdate()->findOrFail($order->user_id);
             $this->grant($user, config("shop.products.{$order->product}"));
-            $order->update(['status' => 'paid', 'paid_at' => now()]);
+            $order->forceFill([
+                'status' => 'paid', 'paid_at' => now(),
+                'invoice_number' => Order::nextInvoiceNumber(now()->year),
+                // The invoice shows the buyer as they were at the time of sale, even if the profile changes later.
+                'billing' => [
+                    'name' => trim("{$user->name} {$user->surname}"), 'email' => $user->email,
+                    'street' => $user->street, 'city' => $user->city, 'post_code' => $user->post_code,
+                    'country' => config("countries.all.{$user->country}", $user->country),
+                ],
+            ])->save();
             $paid = $order;
         });
 

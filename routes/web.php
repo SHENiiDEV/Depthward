@@ -64,6 +64,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/payments/test/{order}', [PaymentController::class, 'testPage'])->name('payments.test');
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
     Route::post('/profile', [ProfileController::class, 'update']);
+    Route::get('/profile/orders/{order}/invoice', [ProfileController::class, 'invoice'])->name('profile.invoice');
     Route::get('/tower', [TowerController::class, 'index'])->name('tower');
     Route::post('/tower/fight', [TowerController::class, 'fight'])->middleware('throttle:60,1');
     Route::get('/arena', [ArenaController::class, 'index'])->name('arena');

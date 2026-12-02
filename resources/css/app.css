@@ -123,3 +123,12 @@ body {
 
 /* Below-the-fold landing sections: the browser skips their layout and paint until they near the screen. */
 .cv-auto { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+
+/* In-game backdrop: slow camera drift over the layer art, fog rolling across, a cross-fade between layers. */
+@keyframes backdrop-drift { from { transform: scale(1.12) translate(-1.5%, -1%); } to { transform: scale(1.2) translate(1.5%, 1.5%); } }
+@keyframes backdrop-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes backdrop-fog { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.backdrop-drift { animation: backdrop-drift 45s ease-in-out infinite alternate; will-change: transform; }
+.backdrop-drift.backdrop-fade-in { animation: backdrop-drift 45s ease-in-out infinite alternate, backdrop-fade 2s ease-out both; }
+.backdrop-fog { animation: backdrop-fog 140s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .backdrop-drift, .backdrop-fog { animation: none; } }

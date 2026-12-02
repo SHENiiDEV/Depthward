@@ -1,7 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import SoundToggle from '../Components/SoundToggle';
-import DepthScene from '../Components/DepthScene';
+import GameBackdrop from '../Components/GameBackdrop';
 import Icon, { Amount } from '../Components/Icon';
 
 const NAV = [
@@ -20,14 +20,10 @@ export default function GameLayout({ children }) {
     const path = url.split('?')[0];
     const r = props.resources;
     return (
-        <div className="mx-auto flex min-h-screen max-w-xl flex-col">
-            {/* Desktop: the same layout centred, with the current layer's art on both sides. */}
-            {r && (
-                <>
-                    <DepthScene depth={r.depth} tall className="pointer-events-none fixed inset-y-0 left-0 z-0 hidden w-[calc((100vw-36rem)/2)] lg:block" />
-                    <DepthScene depth={r.depth} tall className="pointer-events-none fixed inset-y-0 right-0 z-0 hidden w-[calc((100vw-36rem)/2)] -scale-x-100 lg:block" />
-                </>
-            )}
+        <>
+        {/* The layer the squad has reached, alive behind every game screen. */}
+        <GameBackdrop depth={r?.depth ?? 0} />
+        <div className="relative z-[1] mx-auto flex min-h-screen max-w-xl flex-col bg-bg/80 shadow-[0_0_80px_30px_rgba(7,8,13,0.7)]">
             {r && (
                 <div className="sticky top-0 z-10 flex items-center justify-between gap-x-2 border-b border-surface-2 bg-bg/95 px-3 py-2 text-[13px] text-muted backdrop-blur">
                     <Energy r={r} />
@@ -58,5 +54,6 @@ export default function GameLayout({ children }) {
                 </ul>
             </nav>
         </div>
+        </>
     );
 }
