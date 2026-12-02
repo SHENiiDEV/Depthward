@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Mail\WelcomeMail;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
@@ -15,7 +16,7 @@ class RegistrationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
+        $this->withoutMiddleware(ThrottleRequests::class);
     }
 
     private function payload(array $over = []): array
@@ -95,6 +96,12 @@ class RegistrationTest extends TestCase
         foreach (['terms', 'privacy', 'refund'] as $path) {
             $this->get("/$path")->assertOk();
         }
+    }
+
+    public function test_login_page_tells_returning_players_how_long_offline_gold_builds_up(): void
+    {
+        $this->get('/login')->assertOk()->assertInertia(fn ($p) => $p->component('Auth/Login')
+            ->where('offlineHours', config('progression.offline.cap_hours')));
     }
 
     public function test_login_and_logout(): void

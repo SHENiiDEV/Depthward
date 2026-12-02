@@ -1,11 +1,10 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
-import { Button, Field, Shell, inputClass } from '../../Components/ui';
+import { Button, Field } from '../../Components/ui';
+import { AuthStage, StoryChapter, authButton, authField as field } from '../../Components/AuthStage';
 import HeroArt from '../../Components/HeroArt';
 import LivingArt from '../../Components/landing/LivingArt';
 import { dialCodes } from '../../dialCodes';
-
-const field = `${inputClass} !min-h-12 text-base`;
 
 const STEPS = [
     { title: 'Account', label: 'Account', fields: ['email', 'password'] },
@@ -29,11 +28,7 @@ const STARTERS = [
 function Chapter({ step }) {
     const c = CHAPTERS[step];
     return (
-        <div key={step} className="register-in">
-            <p className="text-sm text-amber">{c.kicker}</p>
-            <h2 className="mt-2 font-display text-4xl leading-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)] xl:text-5xl">{c.title}</h2>
-            <p className="mt-4 max-w-md text-lg leading-relaxed text-text/90 drop-shadow-[0_1px_8px_rgba(0,0,0,0.9)]">{c.text}</p>
-            <div className="mt-8">
+        <StoryChapter id={step} kicker={c.kicker} title={c.title} text={c.text}>
                 {step === 0 && (
                     <div className="w-56 overflow-hidden rounded-2xl ring-1 ring-amber/40 shadow-[0_0_40px_rgba(232,180,90,0.25)]">
                         <LivingArt name="varyn" alt="Varyn the guardian" className="aspect-[4/5] w-full object-cover" />
@@ -57,8 +52,7 @@ function Chapter({ step }) {
                         <p className="max-w-[12rem] pb-2 text-sm text-muted">Epic heroes like Kaelith can answer your first summon.</p>
                     </div>
                 )}
-            </div>
-        </div>
+        </StoryChapter>
     );
 }
 
@@ -144,23 +138,8 @@ export default function Register({ countries }) {
     const s = strength(data.password);
 
     return (
-        <Shell>
+        <AuthStage scenes={CHAPTERS.map((c) => c.scene)} scene={step} aside={<Chapter step={step} />} kicker={CHAPTERS[step].kicker}>
             <Head title="Create account" />
-            <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden">
-                {CHAPTERS.map((c, i) => (
-                    <img key={c.scene} src={c.scene} alt="" className="absolute inset-0 h-full w-full scale-105 object-cover transition-opacity duration-1000"
-                        style={{ opacity: i === step ? 1 : 0 }} />
-                ))}
-                <div className="absolute inset-0 bg-bg/45 lg:bg-gradient-to-r lg:from-bg/10 lg:via-bg/35 lg:to-bg/85" />
-                <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-bg to-transparent" />
-                <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-bg/80 to-transparent" />
-            </div>
-
-            <div className="mx-auto grid w-full max-w-6xl items-center gap-10 py-6 lg:min-h-[calc(100vh-12rem)] lg:grid-cols-[1fr_minmax(0,600px)] lg:py-10">
-                <div className="hidden lg:block"><Chapter step={step} /></div>
-
-                <div className="w-full rounded-3xl border border-surface-2/80 bg-surface/85 p-6 shadow-2xl backdrop-blur-md sm:p-10">
-                    <p className="text-sm text-amber lg:hidden">{CHAPTERS[step].kicker}</p>
                     <ol className="mt-2 flex items-center gap-2 lg:mt-0" aria-label="Registration steps">
                         {STEPS.map((st, i) => (
                             <li key={st.title} className="flex flex-1 items-center gap-2" aria-current={i === step ? 'step' : undefined}>
@@ -230,15 +209,13 @@ export default function Register({ countries }) {
                     </>)}
 
                     <div className="flex gap-3 pt-2">
-                        {step > 0 && <Button type="button" variant="ghost" className="!min-h-12" onClick={() => setStep(step - 1)}>Back</Button>}
+                        {step > 0 && <Button type="button" variant="ghost" className={authButton} onClick={() => setStep(step - 1)}>Back</Button>}
                         {step < STEPS.length - 1
-                            ? <Button type="button" className="!min-h-12 flex-1 text-base" onClick={() => stepValid() && setStep(step + 1)}>Next</Button>
-                            : <Button type="submit" className="!min-h-12 flex-1 text-base" disabled={!data.terms || processing}>Create account</Button>}
+                            ? <Button type="button" className={`${authButton} flex-1`} onClick={() => stepValid() && setStep(step + 1)}>Next</Button>
+                            : <Button type="submit" className={`${authButton} flex-1`} disabled={!data.terms || processing}>Create account</Button>}
                     </div>
                 </form>
                     <p className="mt-6 text-sm text-muted">Already have an account? <Link href="/login">Log in</Link></p>
-                </div>
-            </div>
-        </Shell>
+        </AuthStage>
     );
 }
