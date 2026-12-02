@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Order;
+use App\Payments\InvoicePdf;
 use App\Rules\AllowedCountry;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Inertia\Inertia;
 
 class ProfileController extends Controller
@@ -18,9 +21,21 @@ class ProfileController extends Controller
             'countries' => collect(config('countries.all'))->reject(fn ($n, $c) => in_array($c, config('countries.excluded'), true))
                 ->map(fn ($name, $code) => ['code' => $code, 'name' => $name])->sortBy('name')->values(),
             'orders' => $u->orders()->latest()->limit(100)->get()->map(fn ($o) => [
-                'number' => $o->number(), 'product' => $o->productName(), 'amount' => $o->amount, 'currency' => $o->currency,
+                'number' => $o->number, 'product' => $o->productName(), 'amount' => $o->amount, 'currency' => $o->currency,
                 'status' => $o->status, 'date' => $o->created_at->toDateTimeString(),
+                'invoiceUrl' => $o->hasInvoice() ? route('profile.invoice', $o) : null,
             ]),
+        ]);
+    }
+
+    /** The PDF invoice of one of the player's own paid orders. */
+    public function invoice(Request $request, Order $order, InvoicePdf $invoice): Response
+    {
+        abort_unless($order->user_id === $request->user()->id && $order->hasInvoice(), 404);
+
+        return response($invoice->render($order), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.InvoicePdf::filename($order).'"',
         ]);
     }
 

@@ -36,7 +36,10 @@ export default function Profile({ profile, verified, countries, orders }) {
                     {orders.map((o) => (
                         <li key={o.number} className="flex items-center justify-between rounded-xl bg-surface p-3 text-sm">
                             <span><b>{o.product}</b><br /><span className="text-xs text-muted">{o.number} · {o.date}</span></span>
-                            <span className="text-right">{money(o.amount, o.currency)}<br /><span className={`text-xs ${o.status === 'paid' ? 'text-abyss-2' : o.status === 'failed' ? 'text-danger' : 'text-muted'}`}>{o.status}</span></span>
+                            <span className="text-right">{money(o.amount, o.currency)}<br /><span className={`text-xs ${o.status === 'paid' ? 'text-abyss-2' : o.status === 'failed' ? 'text-danger' : 'text-muted'}`}>{o.status}</span>
+                                {o.invoiceUrl && <a href={o.invoiceUrl} download className="mt-1 flex min-h-8 items-center justify-end gap-1 text-xs font-semibold" aria-label={`Download invoice for order ${o.number} (PDF)`}>
+                                    <svg aria-hidden viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11m-4-4 4 4 4-4M5 20h14" /></svg>Invoice PDF</a>}
+                            </span>
                         </li>
                     ))}
                 </ul>

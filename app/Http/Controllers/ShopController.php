@@ -109,7 +109,7 @@ class ShopController extends Controller
 
             return redirect()->route('shop')->with('purchase', [
                 'key' => $order->product, 'name' => $product['name'], 'contents' => self::describe($product['grants']),
-                'number' => $order->number(),
+                'number' => $order->number,
             ]);
         }
 
