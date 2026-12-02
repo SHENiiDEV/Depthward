@@ -116,7 +116,7 @@ function RasterLayers({ layers }) {
     ));
 }
 
-export default function RiftHero({ playHref, cta, tagline }) {
+export default function RiftHero({ playHref, cta, tagline, pitch, note }) {
     return (
         <section data-rift className="relative" style={{ height: `${LANDING_FRAMES?.scroll ?? 260}vh` }}>
             <div className="sticky top-0 h-screen overflow-hidden">
@@ -139,10 +139,12 @@ export default function RiftHero({ playHref, cta, tagline }) {
                 <div data-rift-cold aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_80%,#22D3EE55,transparent_60%)] opacity-0" />
                 <div data-rift-title className="relative z-10 flex h-full flex-col items-center justify-center px-4 text-center">
                     {/* soft scrim so the title stays readable over painted art */}
-                    <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[46vh] w-[min(92vw,760px)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse,rgba(7,8,13,0.62),transparent_70%)]" />
+                    <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[60vh] w-[min(96vw,820px)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse,rgba(7,8,13,0.62),transparent_70%)]" />
                     <h1 className="font-display text-5xl font-bold text-amber drop-shadow-[0_0_30px_rgba(232,180,90,0.45)] sm:text-8xl">Depthward</h1>
                     <p className="mt-4 max-w-md text-lg text-text/80">{tagline}</p>
+                    {pitch && <p className="mt-3 max-w-xl text-base leading-relaxed text-text sm:text-lg">{pitch}</p>}
                     <Link href={playHref} className="mt-8 inline-flex min-h-11 items-center rounded-lg bg-amber px-10 text-lg font-semibold text-bg no-underline shadow-[0_0_30px_rgba(232,180,90,0.35)]">{cta}</Link>
+                    {note && <p className="mt-3 text-sm text-muted">{note}</p>}
                 </div>
                 <div data-rift-hint className="absolute inset-x-0 bottom-8 z-10 flex flex-col items-center gap-2 text-sm text-muted">
                     <span>Scroll to descend</span>

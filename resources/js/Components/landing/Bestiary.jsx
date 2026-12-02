@@ -1,17 +1,20 @@
+import { useState } from 'react';
 import { artUrl } from '../../art/manifest';
 import { BIOME } from '../../art/palette';
 import { CLASS_LABEL } from '../HeroTile';
 
 // "What waits below": one row per layer of the first circle, each with its five creatures, on a depth line.
-export default function Bestiary({ layers }) {
+export default function Bestiary({ layers, intro }) {
+    const [all, setAll] = useState(false);
+    const shown = all ? layers : layers.slice(0, 3);
     return (
         <section className="relative px-4 py-24">
             <div className="mx-auto max-w-5xl">
                 <h2 data-fade className="text-center font-display text-3xl sm:text-4xl">What waits below</h2>
-                <p data-fade className="mx-auto mt-3 max-w-xl text-center text-muted">Six layers, each with its own creatures and light. Past the sixth, the circle begins again — with elites.</p>
+                <p data-fade className="mx-auto mt-3 max-w-xl text-center text-muted">{intro}</p>
 
-                <ol className="relative mt-14 space-y-10 border-l border-surface-2 pl-6 sm:pl-10">
-                    {layers.map((layer, i) => {
+                <ol id="bestiary-layers" className="relative mt-14 space-y-10 border-l border-surface-2 pl-6 sm:pl-10">
+                    {shown.map((layer, i) => {
                         const light = BIOME[i % BIOME.length];
                         return (
                             <li key={layer.name} data-fade className="relative">
@@ -35,7 +38,14 @@ export default function Bestiary({ layers }) {
                         );
                     })}
                 </ol>
-                <p data-fade className="mt-10 text-center text-sm text-muted">A boss guards every tenth floor. Every fiftieth, a new layer bends the rules.</p>
+                {!all && layers.length > 3 && (
+                    <div className="mt-8 text-center">
+                        <button type="button" onClick={() => setAll(true)} aria-controls="bestiary-layers" className="min-h-11 rounded-lg border border-surface-2 px-6 font-semibold hover:bg-surface-2">
+                            Show {layers.length - 3} more layers
+                        </button>
+                    </div>
+                )}
+                <p className="mt-10 text-center text-sm text-muted">Past the sixth layer, the circle begins again — with elites.</p>
             </div>
         </section>
     );

@@ -6,10 +6,13 @@ import { SCENE_H, SCENE_W, drawBackground, drawHud, drawUltimates, drawUnit, lig
 const SQUAD = [['Varyn', 'guardian', 'order'], ['Kaelith', 'blade', 'exiles'], ['Moru', 'guardian', 'deepborn'], ['Vael', 'marksman', 'deepborn'], ['Mirel', 'mage', 'deepborn']];
 const FOES = [['Slag Golem', 'guardian', 'ashen'], ['Boss: Slag Golem', 'guardian', 'ashen'], ['Forge Wraith', 'blade', 'ashen'], ['Ember Sniper', 'marksman', 'ashen'], ['Fire Spirit', 'mage', 'ashen']];
 
-export default function BattleCanvas({ still = false }) {
+const RES = 2;
+
+export default function BattleCanvas({ still = false, className = 'max-w-[360px]' }) {
     const ref = useRef(null);
     useEffect(() => {
         const c = ref.current, ctx = c.getContext('2d');
+        ctx.setTransform(RES, 0, 0, RES, 0, 0);
         const make = () => [
             ...SQUAD.map(([name, cls, faction], slot) => ({ key: name.toLowerCase(), id: `a${slot}`, side: 'a', slot, name, class: cls, faction, max: 100 })),
             ...FOES.map(([name, cls, faction], slot) => ({ key: name.startsWith('Boss') ? 'b3-boss' : `b3-${cls}`, id: `d${slot}`, side: 'd', slot, name, class: cls, faction, max: name.startsWith('Boss') ? 220 : 100 })),
@@ -55,5 +58,5 @@ export default function BattleCanvas({ still = false }) {
         raf = requestAnimationFrame(loop);
         return () => { cancelAnimationFrame(raf); io.disconnect(); };
     }, [still]);
-    return <canvas ref={ref} width={SCENE_W} height={SCENE_H} role="img" aria-label="Looped auto-battle preview" className="mx-auto block w-full max-w-[360px] rounded-xl border border-surface-2" />;
+    return <canvas ref={ref} width={SCENE_W * RES} height={SCENE_H * RES} role="img" aria-label="Looped auto-battle preview" className={`mx-auto block w-full rounded-xl border border-surface-2 ${className}`} />;
 }

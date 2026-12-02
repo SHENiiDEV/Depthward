@@ -45,7 +45,10 @@ export default function RiftFrames({ cfg }) {
             ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
         };
 
-        const queue = still ? [0] : loadOrder(cfg.count);
+        const order = loadOrder(cfg.count);
+        const first = order.filter((i) => i % 8 === 0 || i === cfg.count - 1);
+        const rest = order.filter((i) => !first.includes(i));
+        const queue = still ? [0] : first;
         let inFlight = 0;
         const pump = () => {
             while (!cancelled && inFlight < 6 && queue.length) {
@@ -59,6 +62,8 @@ export default function RiftFrames({ cfg }) {
             }
         };
         pump();
+        const more = () => { removeEventListener('scroll', more); queue.push(...rest); pump(); };
+        if (!still) addEventListener('scroll', more, { passive: true });
 
         const trigger = still ? null : ScrollTrigger.create({
             trigger: '[data-rift]', start: 'top top', end: 'bottom bottom', scrub: true,
@@ -67,7 +72,7 @@ export default function RiftFrames({ cfg }) {
         const onResize = () => draw(current);
         addEventListener('resize', onResize);
 
-        return () => { cancelled = true; trigger?.kill(); removeEventListener('resize', onResize); };
+        return () => { cancelled = true; trigger?.kill(); removeEventListener('resize', onResize); removeEventListener('scroll', more); };
     }, [cfg, mobile, still]);
 
     return <canvas ref={canvas} aria-hidden className="absolute inset-0 h-full w-full" />;

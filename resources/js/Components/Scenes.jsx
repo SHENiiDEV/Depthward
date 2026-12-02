@@ -59,3 +59,7 @@ export function AbyssScene({ className = '' }) {
 export function SeasonScene({ className = '', children }) {
     return <Painted name="season" position="70% 50%" className={className}>{children}</Painted>;
 }
+
+export function DescentScene({ className = '' }) {
+    return <Painted name="battle-b5" position="50% 30%" className={className} />;
+}

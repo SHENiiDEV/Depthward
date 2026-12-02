@@ -22,7 +22,7 @@ export default function AbyssBoss({ still }) {
     return (
         <div ref={box} className="relative mx-auto aspect-[200/260] w-full max-w-sm">
             <div aria-hidden className="absolute inset-[-20%] rounded-full bg-[radial-gradient(circle,#6C4BFF44,transparent_65%)]" />
-            <img src={artUrl(BOSS, 'figure')} alt="A tentacled spawn of the Abyss with a single burning eye" className="relative h-full w-full" />
+            <img src={artUrl(BOSS, 'figure')} alt="A tentacled spawn of the Abyss with a single burning eye" loading="lazy" className="relative h-full w-full" />
             {/* the eye sits at (100, 109) in the figure's 200x260 space once the boss scale is applied */}
             {!rasterUrl(BOSS.key, 'figure', 'enemies') && <svg viewBox="0 0 200 260" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
                 <circle cx="100" cy="109" r="12.5" fill="#ff3b3b" />

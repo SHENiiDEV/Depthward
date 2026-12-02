@@ -5,8 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import BattleCanvas from '../Components/landing/BattleCanvas';
 import AbyssBoss from '../Components/landing/AbyssBoss';
 import Bestiary from '../Components/landing/Bestiary';
-import DepthScene from '../Components/DepthScene';
-import { ArenaScene, CampScene, TowerScene } from '../Components/Scenes';
+import { ArenaScene, DescentScene, SeasonScene, SummonScene, TowerScene } from '../Components/Scenes';
 import FogCanvas from '../Components/landing/FogCanvas';
 import HeroCard from '../Components/landing/HeroCard';
 import RiftHero from '../Components/landing/RiftHero';
@@ -19,12 +18,13 @@ gsap.registerPlugin(ScrollTrigger);
 // Landing copy lives in one object so more languages can be added later.
 const copy = {
     tagline: 'There is no bottom. How deep will you go?',
+    pitch: 'A free browser auto-battler. Collect 20 heroes, build a squad of five and descend through floors that never end.',
+    note: 'No download — plays on phone and desktop.',
     cta: 'Play free',
-    theses: [
-        ['Endless depth', 'Floors are generated forever. Every 10th has a boss, every 50th a new layer.'],
-        ['A squad of five', 'Build a 2×3 formation and chase faction synergies.'],
-        ['Battles in a minute', 'Heroes fight on their own. Your decisions come before the clash.'],
-    ],
+    battle: ['Battles in a minute', 'Heroes fight on their own. Your decisions come before the clash: who stands in front, who strikes from behind.'],
+    squad: ['A squad of five', 'Five classes, four factions. Build a 2×3 formation and chase faction synergies.'],
+    depth: 'Floors are generated forever. Every 10th has a boss, every 50th a new layer with its own creatures and light.',
+    finale: ['Gather your squad.', 'The descent begins at floor 1.'],
     modes: [
         ['Descent', 'The endless main mode.'],
         ['Tower of Trials', 'Fixed rules, no energy, until your first defeat.'],
@@ -77,14 +77,14 @@ export default function Landing({ bestiary }) {
             rift.to('[data-rift-title]', { y: -0.35 * travel, opacity: 0, ease: 'power1.in', duration: 0.6 }, 0)
                 .to('[data-rift-hint]', { opacity: 0, ease: 'none', duration: 0.15 }, 0)
                 .to('[data-rift-cold]', { opacity: 1, ease: 'none', duration: 1 }, 0)
-                .to('[data-rift-fade]', { opacity: 1, ease: 'power1.inOut', duration: 0.35 }, 0.6)
-                .to('[data-rift-dim]', { opacity: 0.88, ease: 'power1.in', duration: 0.25 }, 0.75);
+                .to('[data-rift-fade]', { opacity: 1, ease: 'power1.inOut', duration: 0.3 }, 0.38)
+                .to('[data-rift-dim]', { opacity: 0.88, ease: 'power1.in', duration: 0.2 }, 0.55);
             gsap.utils.toArray('[data-fade]').forEach((el) =>
-                gsap.from(el, { opacity: 0, y: 40, duration: 0.8, scrollTrigger: { trigger: el, start: 'top 85%' } }));
+                gsap.from(el, { opacity: 0, y: 40, duration: 0.8, scrollTrigger: { trigger: el, start: 'top 95%' } }));
             // Rock layers: lighter on phones.
             gsap.utils.toArray('[data-layer]').forEach((el) =>
                 gsap.to(el, { y: (mobile ? 0.4 : 1) * -Number(el.dataset.layer), ease: 'none',
-                    scrollTrigger: { trigger: '#descent', start: 'top bottom', end: 'bottom top', scrub: true } }));
+                    scrollTrigger: { trigger: '#battle', start: 'top bottom', end: 'bottom top', scrub: true } }));
             gsap.to('[data-darken]', { opacity: 1, ease: 'none',
                 scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: true } });
         }, root);
@@ -113,49 +113,45 @@ export default function Landing({ bestiary }) {
             </header>
 
             <main>
-                <RiftHero playHref={playHref} cta={copy.cta} tagline={copy.tagline} />
+                <RiftHero playHref={playHref} cta={copy.cta} tagline={copy.tagline} pitch={copy.pitch} note={copy.note} />
 
-                <section id="descent" className="relative z-10 -mt-[35vh] overflow-x-clip px-4 pb-24 pt-8">
+                <section id="battle" className="relative z-10 -mt-[75vh] overflow-x-clip px-4 pb-20 pt-8">
                     <div aria-hidden data-layer="120" className="absolute -left-10 top-10 h-72 w-72 rounded-full bg-abyss-1/10 blur-3xl" />
                     <div aria-hidden data-layer="220" className="absolute -right-10 top-1/2 h-80 w-80 rounded-full bg-abyss-2/10 blur-3xl" />
-                    <div className="relative mx-auto grid max-w-5xl gap-6 md:grid-cols-3">
-                        {copy.theses.map(([t, d]) => (
-                            <div key={t} data-fade className="rounded-2xl bg-surface/80 p-6">
-                                <h2 className="font-display text-2xl text-amber">{t}</h2>
-                                <p className="mt-2 text-muted">{d}</p>
-                            </div>
-                        ))}
+                    <div className="relative mx-auto grid max-w-5xl items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)]">
+                        <div data-fade className="text-center lg:text-left">
+                            <h2 className="font-display text-3xl text-amber sm:text-4xl">{copy.battle[0]}</h2>
+                            <p className="mx-auto mt-4 max-w-md text-lg leading-relaxed text-muted lg:mx-0">{copy.battle[1]}</p>
+                            <Link href={playHref} className="mt-6 hidden min-h-11 items-center rounded-lg bg-amber px-8 font-semibold text-bg no-underline lg:inline-flex">{copy.cta}</Link>
+                        </div>
+                        <BattleCanvas still={still} className="max-w-[420px] lg:max-w-[520px]" />
                     </div>
                 </section>
-
-                <Bestiary layers={bestiary} />
 
                 <section className="py-20">
-                    <h2 data-fade className="mb-8 text-center font-display text-3xl">Heroes</h2>
-                    <div className="flex snap-x gap-5 overflow-x-auto px-6 pb-6 md:justify-center">
-                        {heroes.map((h) => <HeroCard key={h.name} hero={h} still={still || mobile} />)}
+                    <div data-fade className="mx-auto max-w-2xl px-4 text-center">
+                        <h2 className="font-display text-3xl text-amber sm:text-4xl">{copy.squad[0]}</h2>
+                        <p className="mt-3 text-lg text-muted">{copy.squad[1]}</p>
                     </div>
-                </section>
-
-                <section className="mx-auto max-w-3xl px-4 py-20">
-                    <h2 data-fade className="mb-6 text-center font-display text-3xl">Battle in a minute</h2>
-                    <BattleCanvas still={still} />
+                    <div className="mx-auto mt-10 flex max-w-6xl snap-x gap-5 overflow-x-auto px-6 pb-6 lg:grid lg:grid-cols-6 lg:gap-4 lg:overflow-visible">
+                        {heroes.map((h) => <HeroCard key={h.name} hero={h} still={still || mobile} className="w-56 lg:w-auto" />)}
+                    </div>
                 </section>
 
                 <section className="mx-auto max-w-5xl px-4 py-20">
-                    <h2 data-fade className="mb-8 text-center font-display text-3xl">Modes</h2>
+                    <h2 data-fade className="mb-8 text-center font-display text-3xl sm:text-4xl">Modes</h2>
                     <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
                         {copy.modes.map(([t, d], i) => {
-                            const Scene = [null, TowerScene, ArenaScene, CampScene][i];
+                            const Scene = [DescentScene, TowerScene, ArenaScene, SeasonScene][i];
                             return (
-                                <div key={t} tabIndex={0} className="group overflow-hidden rounded-2xl bg-surface outline-none transition-all duration-200 hover:-translate-y-1 hover:bg-surface-2 focus:bg-surface-2">
+                                <div key={t} className="group overflow-hidden rounded-2xl bg-surface transition-colors duration-200 hover:bg-surface-2">
                                     <div className="relative h-28 overflow-hidden">
-                                        {Scene ? <Scene className="h-full w-full transition-transform duration-500 group-hover:scale-110" /> : <DepthScene depth={120} className="absolute inset-0 transition-transform duration-500 group-hover:scale-110" />}
+                                        <Scene className="h-full w-full transition-transform duration-500 group-hover:scale-110" />
                                         <div className="absolute inset-0 bg-gradient-to-t from-surface to-transparent" />
                                     </div>
                                     <div className="p-4">
                                         <h3 className="font-display text-xl">{t}</h3>
-                                        <p className="mt-2 max-h-0 overflow-hidden text-sm text-muted opacity-0 transition-all duration-300 group-hover:max-h-32 group-hover:opacity-100 group-focus:max-h-32 group-focus:opacity-100 max-md:max-h-32 max-md:opacity-100">{d}</p>
+                                        <p className="mt-2 text-sm text-muted">{d}</p>
                                     </div>
                                 </div>
                             );
@@ -163,15 +159,21 @@ export default function Landing({ bestiary }) {
                     </div>
                 </section>
 
-                <section className="overflow-hidden bg-black/60 px-4 py-28 text-center">
-                    <AbyssBoss still={still || mobile} />
-                    <h2 data-fade className="mt-6 font-display text-3xl text-muted">There is no bottom.</h2>
-                </section>
+                <Bestiary layers={bestiary} intro={copy.depth} />
 
-                <section className="px-4 py-24 text-center">
-                    <SummonStone hot={hot} />
-                    <Link href={playHref} onMouseEnter={() => setHot(true)} onMouseLeave={() => setHot(false)} onFocus={() => setHot(true)} onBlur={() => setHot(false)}
-                        className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-amber px-10 text-lg font-semibold text-bg no-underline">{copy.cta}</Link>
+                <section className="relative overflow-hidden px-4 pb-24 pt-16 text-center">
+                    <AbyssBoss still={still || mobile} />
+                    <div className="relative mx-auto -mt-10 max-w-md overflow-hidden rounded-3xl px-6 pb-10 pt-12">
+                        <SummonScene className="absolute inset-0" />
+                        <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-bg via-bg/30 to-bg/90" />
+                        <div className="relative">
+                            <SummonStone hot={hot} />
+                            <h2 className="mt-6 font-display text-3xl">{copy.finale[0]}</h2>
+                            <p className="mt-2 text-muted">{copy.finale[1]}</p>
+                            <Link href={playHref} onMouseEnter={() => setHot(true)} onMouseLeave={() => setHot(false)} onFocus={() => setHot(true)} onBlur={() => setHot(false)}
+                                className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-amber px-10 text-lg font-semibold text-bg no-underline">{copy.cta}</Link>
+                        </div>
+                    </div>
                     {!auth.user && (
                         <form onSubmit={(e) => { e.preventDefault(); login.post('/login'); }} className="mx-auto mt-10 max-w-sm space-y-3 text-left">
                             <p className="text-center text-sm text-muted">Already playing? Log in</p>

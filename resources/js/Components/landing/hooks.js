@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 
+const matches = (query) => typeof window !== 'undefined' && window.matchMedia(query).matches;
+
 export const useReducedMotion = () => {
-    const [v, setV] = useState(false);
+    const [v, setV] = useState(() => matches('(prefers-reduced-motion: reduce)'));
     useEffect(() => {
         const q = window.matchMedia('(prefers-reduced-motion: reduce)');
         setV(q.matches);
@@ -13,7 +15,8 @@ export const useReducedMotion = () => {
 };
 
 export const useIsMobile = () => {
-    const [v, setV] = useState(false);
+    // read the media query up front so the first render already loads the right assets
+    const [v, setV] = useState(() => matches('(max-width: 767px), (pointer: coarse)'));
     useEffect(() => {
         const q = window.matchMedia('(max-width: 767px), (pointer: coarse)');
         setV(q.matches);
