@@ -4,7 +4,7 @@ import { Button, Card, Field, Shell, inputClass } from '../../Components/ui';
 export default function ForgotPassword() {
     const { data, setData, post, processing, errors } = useForm({ email: '' });
     return (
-        <Shell>
+        <Shell backdrop>
             <Head title="Reset password" />
             <Card>
                 <h1 className="mb-6 font-display text-2xl">Reset password</h1>

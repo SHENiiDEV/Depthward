@@ -9,7 +9,7 @@ import GameLayout from '../Layouts/GameLayout';
 import DepthScene from '../Components/DepthScene';
 import { Amount } from '../Components/Icon';
 
-export default function Descent({ rebirth, layerNow, offer, depth, next, floors, squadPower, squadSize, costs }) {
+export default function Descent({ rebirth, layerNow, offer, depth, biome, next, floors, squadPower, squadSize, costs }) {
     const energy = usePage().props.resources.energy;
     const premium = usePage().props.resources.premium;
     const farm = usePage().props.flash.autofarm;
@@ -27,6 +27,7 @@ export default function Descent({ rebirth, layerNow, offer, depth, next, floors,
             <ModeTabs />
             <div className="relative mb-4 h-36 overflow-hidden rounded-2xl">
                 <DepthScene depth={depth} className="absolute inset-0" />
+                <img src={`/art/scenes/battle-b${biome}.webp`} alt="" aria-hidden decoding="async" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: '50% 12%' }} />
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-bg/90 to-transparent p-3">
                     <p className="text-xs uppercase tracking-widest text-muted">Depth</p>
                     <p className="font-display text-4xl leading-none">{depth}</p>

@@ -43,10 +43,16 @@ export function Footer() {
     );
 }
 
-export function Shell({ children }) {
+export function Shell({ children, backdrop = false }) {
     const { flash } = usePage().props;
     return (
-        <div className="flex min-h-screen flex-col">
+        <div className="relative isolate flex min-h-screen flex-col">
+            {backdrop && (
+                <div className="absolute inset-0 -z-10 overflow-hidden" aria-hidden>
+                    <img src="/art/scenes/gate.webp" alt="" decoding="async" className="h-full w-full object-cover opacity-70" />
+                    <div className="absolute inset-0 bg-gradient-to-b from-bg/60 via-bg/30 to-bg" />
+                </div>
+            )}
             <header className="flex items-center justify-between px-4 py-4">
                 <Link href="/" className="font-display text-2xl font-bold tracking-wide text-amber no-underline">Depthward</Link>
             </header>

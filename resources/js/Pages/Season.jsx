@@ -1,6 +1,8 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Button } from '../Components/ui';
 import { CLASS_LABEL, FACTION_LABEL } from '../Components/HeroTile';
+import HeroArt from '../Components/HeroArt';
+import { SeasonScene } from '../Components/Scenes';
 import GameLayout from '../Layouts/GameLayout';
 import { Amount } from '../Components/Icon';
 
@@ -31,8 +33,15 @@ export default function Season({ season, points, level, pointsPerLevel, premium,
     return (
         <GameLayout>
             <Head title="Season" />
-            <h1 className="font-display text-2xl text-amber">Season {season.number}: {season.name}</h1>
-            <p className="text-sm text-muted">{season.daysLeft} days left (until {season.ends})</p>
+            <div className="relative overflow-hidden rounded-2xl">
+                <SeasonScene className="h-40 w-full">
+                    <HeroArt hero={{ ...season.hero, rarity: 'legendary' }} variant="figure" className="absolute bottom-0 right-0 h-[112%] w-auto drop-shadow-[0_0_18px_rgba(232,180,90,0.45)]" />
+                </SeasonScene>
+                <div className="absolute bottom-3 left-4 max-w-[58%]">
+                    <h1 className="font-display text-2xl leading-tight text-amber drop-shadow">Season {season.number}: {season.name}</h1>
+                    <p className="text-xs text-text/80 drop-shadow">{season.daysLeft} days left (until {season.ends})</p>
+                </div>
+            </div>
 
             <div className="mt-3 rounded-2xl bg-surface p-4">
                 <p className="text-sm text-muted">Season hero</p>

@@ -168,7 +168,7 @@ class EndlessLayerTest extends TestCase
     {
         $user = $this->player(['depth' => 50]);
         $this->actingAs($user)->post('/descent/fight', ['floor' => 51])->assertSessionHasNoErrors();
-        $this->actingAs($user)->get('/descent')->assertInertia(fn ($p) => $p->where('layerNow.layer', 2)->has('layerNow.modifiers'));
+        $this->actingAs($user)->get('/descent')->assertInertia(fn ($p) => $p->where('layerNow.layer', 2)->where('biome', 1)->has('layerNow.modifiers'));
     }
 
     // ---- Rebirth ----

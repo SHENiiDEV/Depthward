@@ -51,3 +51,11 @@ export function ExpeditionScene({ className = '' }) {
 export function ShopScene({ className = '' }) {
     return <Painted name="shop" position="60% 50%" className={className} />;
 }
+
+export function AbyssScene({ className = '' }) {
+    return <Painted name="abyss" position="55% 60%" className={className} />;
+}
+
+export function SeasonScene({ className = '', children }) {
+    return <Painted name="season" position="70% 50%" className={className}>{children}</Painted>;
+}

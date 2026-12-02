@@ -83,7 +83,7 @@ class GameController extends Controller
                 'grants' => config('shop.products.breakthrough_s.grants'), 'currency' => config('payment.currency')]
             : null;
 
-        return Inertia::render('Descent', ['offer' => $offer, 'depth' => $depth, 'layerNow' => FloorGenerator::info($next),
+        return Inertia::render('Descent', ['offer' => $offer, 'depth' => $depth, 'biome' => FloorGenerator::biomeIndex($next), 'layerNow' => FloorGenerator::info($next),
             'rebirth' => ['available' => $user->canRebirth(), 'shards' => $user->rebirthShards(), 'minDepth' => config('abyss.min_depth')], 'next' => $next, 'floors' => $floors,
             'squadPower' => Stats::squadPower($this->squadUnits($request)), 'squadSize' => count($this->squadUnits($request)), 'costs' => collect($floors)->mapWithKeys(fn ($f) => [$f['floor'] => self::energyCost($f['floor'])])]);
     }

@@ -4,7 +4,7 @@ import { Button, Card, Field, Shell, inputClass } from '../../Components/ui';
 export default function Login() {
     const { data, setData, post, processing, errors } = useForm({ email: '', password: '', remember: false });
     return (
-        <Shell>
+        <Shell backdrop>
             <Head title="Log in" />
             <Card>
                 <h1 className="mb-6 font-display text-2xl">Log in</h1>

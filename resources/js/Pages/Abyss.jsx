@@ -1,5 +1,6 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { AbyssScene } from '../Components/Scenes';
 import { Button } from '../Components/ui';
 import GameLayout from '../Layouts/GameLayout';
 import { Amount } from '../Components/Icon';
@@ -10,7 +11,10 @@ export default function Abyss({ shards, rebirths, maxDepth, depth, minDepth, can
     return (
         <GameLayout>
             <Head title="The Abyss" />
-            <h1 className="font-display text-2xl text-amber">The Abyss</h1>
+            <div className="relative overflow-hidden rounded-2xl">
+                <AbyssScene className="h-32 w-full" />
+                <h1 className="absolute bottom-3 left-4 font-display text-2xl text-amber drop-shadow">The Abyss</h1>
+            </div>
             <div className="mt-3 rounded-2xl bg-surface p-4">
                 <p className="text-sm text-muted">Abyss Shards</p>
                 <p className="font-display text-4xl"><Amount icon="shard" value={shards} size={30} /></p>

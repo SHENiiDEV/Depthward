@@ -91,7 +91,7 @@ export default function Register({ countries }) {
     const s = strength(data.password);
 
     return (
-        <Shell>
+        <Shell backdrop>
             <Head title="Create account" />
             <Card>
                 <p className="text-xs text-muted">Step {step + 1} of {STEPS.length}</p>
