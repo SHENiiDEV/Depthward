@@ -10,4 +10,10 @@ return [
     'open' => env('PAYMENT_DRIVER', 'test') !== 'test'
         || env('APP_ENV', 'production') !== 'production'
         || (bool) env('PAYMENT_ALLOW_TEST', false),
+
+    // Accounts that may buy through the test gateway even where it is closed (comma-separated emails).
+    'testers' => array_values(array_filter(array_map(
+        fn (string $email) => strtolower(trim($email)),
+        explode(',', (string) env('PAYMENT_TESTERS', '')),
+    ))),
 ];

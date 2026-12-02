@@ -48,6 +48,7 @@ class HandleInertiaRequests extends Middleware
                 'battle' => fn () => $request->session()->get('battle'),
                 'summon' => fn () => $request->session()->get('summon'),
                 'autofarm' => fn () => $request->session()->get('autofarm'),
+                'purchase' => fn () => $request->session()->get('purchase'),
             ],
         ];
     }

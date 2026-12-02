@@ -29,9 +29,6 @@ class TestGateway implements PaymentGateway
 
     public function handleCallback(Request $request): CallbackResult
     {
-        if (! config('payment.open')) {
-            throw new InvalidCallback('Test payments are closed');
-        }
         $data = $request->validate([
             'order_id' => ['required', 'integer'], 'status' => ['required', 'in:paid,failed'],
             'gateway_id' => ['required', 'string'], 'signature' => ['required', 'string'],
@@ -39,6 +36,9 @@ class TestGateway implements PaymentGateway
 
         if (! hash_equals(self::sign($data['order_id'], $data['status'], $data['gateway_id']), $data['signature'])) {
             throw new InvalidCallback('Bad signature');
+        }
+        if (! PaymentAccess::isOpenFor(Order::find($data['order_id'])?->user)) {
+            throw new InvalidCallback('Test payments are closed');
         }
 
         return new CallbackResult($data['order_id'], $data['status'], $data['gateway_id']);

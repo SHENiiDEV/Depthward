@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Payments\InvalidCallback;
 use App\Payments\OrderFulfiller;
+use App\Payments\PaymentAccess;
 use App\Payments\PaymentGateway;
 use App\Payments\TestGateway;
 use Illuminate\Http\Request;
@@ -32,7 +33,7 @@ class PaymentController extends Controller
     /** Test gateway payment page. Exists only with PAYMENT_DRIVER=test. */
     public function testPage(Request $request, Order $order)
     {
-        abort_unless(config('payment.driver') === 'test' && config('payment.open'), 404);
+        abort_unless(config('payment.driver') === 'test' && PaymentAccess::isOpenFor($request->user()), 404);
         abort_unless($order->user_id === $request->user()->id && $order->status === 'pending', 404);
 
         $payload = fn (string $status) => [
@@ -41,7 +42,7 @@ class PaymentController extends Controller
         ];
 
         return Inertia::render('Payments/TestGateway', [
-            'order' => ['number' => $order->number(), 'product' => $order->productName(), 'amount' => $order->amount, 'currency' => $order->currency],
+            'order' => ['key' => $order->product, 'number' => $order->number(), 'product' => $order->productName(), 'amount' => $order->amount, 'currency' => $order->currency],
             'paid' => $payload('paid'), 'failed' => $payload('failed'),
         ]);
     }

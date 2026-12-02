@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Game\SeasonService;
+use App\Payments\PaymentAccess;
 use App\Payments\PaymentGateway;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -43,7 +44,7 @@ class ShopController extends Controller
 
         $products = collect(config('shop.products'))->map(fn ($p, $key) => [
             'key' => $key, 'name' => $p['name'], 'group' => $p['group'], 'price' => $p['price'],
-            'contents' => self::describe($p['grants']),
+            'contents' => self::describe($p['grants']), 'crystals' => $p['grants']['crystals'] ?? 0, 'once' => $p['once'] ?? false,
             'disabled' => match (true) {
                 ($p['once'] ?? false) && $starterOwned => 'Already purchased',
                 ! empty($p['grants']['season_pass']) && $passActive => 'Active this season',
@@ -57,15 +58,20 @@ class ShopController extends Controller
             'premiumUntil' => $user->premium_until?->toIso8601String(),
             'dailyAvailable' => $user->isPremium() && (! $user->daily_claimed_at || ! $user->daily_claimed_at->isToday()),
             'dailyCrystals' => config('shop.premium.daily_crystals'),
+            'premiumPerks' => [
+                'energyPercent' => (int) round((config('shop.premium.energy_multiplier') - 1) * 100),
+                'autofarmFights' => config('shop.premium.autofarm_max_fights'),
+            ],
             'emailVerified' => $user->hasVerifiedEmail(),
-            'paymentsOpen' => (bool) config('payment.open'),
+            'paymentsOpen' => PaymentAccess::isOpenFor($user),
+            'testMode' => config('payment.driver') === 'test',
         ]);
     }
 
     public function buy(Request $request, PaymentGateway $gateway)
     {
         $key = $request->validate(['product' => ['required', 'string']])['product'];
-        if (! config('payment.open')) {
+        if (! PaymentAccess::isOpenFor($request->user())) {
             throw ValidationException::withMessages(['product' => 'Purchases are not open yet. Please check back soon.']);
         }
         $product = config("shop.products.$key") ?? abort(404);
@@ -98,8 +104,16 @@ class ShopController extends Controller
     {
         $order = $request->user()->orders()->find($request->query('order'));
 
+        if ($order?->status === 'paid') {
+            $product = config("shop.products.{$order->product}");
+
+            return redirect()->route('shop')->with('purchase', [
+                'key' => $order->product, 'name' => $product['name'], 'contents' => self::describe($product['grants']),
+                'number' => $order->number(),
+            ]);
+        }
+
         return redirect()->route('shop')->with('status', match ($order?->status) {
-            'paid' => 'Payment received — thank you! A receipt was sent to your email.',
             'failed' => 'Payment was declined. You have not been charged.',
             default => 'Payment is still processing.',
         });
