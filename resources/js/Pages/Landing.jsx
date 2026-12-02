@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import BattleCanvas from '../Components/landing/BattleCanvas';
 import AbyssBoss from '../Components/landing/AbyssBoss';
 import Bestiary from '../Components/landing/Bestiary';
+import Trailer from '../Components/landing/Trailer';
 import { ArenaScene, DescentScene, SeasonScene, SummonScene, TowerScene } from '../Components/Scenes';
 import FogCanvas from '../Components/landing/FogCanvas';
 import HeroCard from '../Components/landing/HeroCard';
@@ -21,6 +22,7 @@ const copy = {
     pitch: 'A free browser auto-battler. Collect 20 heroes, build a squad of five and descend through floors that never end.',
     note: 'No download — plays on phone and desktop.',
     cta: 'Play free',
+    trailer: ['Into the depths', 'Thirty seconds of the descent: the gate, the camp, the forges and the Abyss below.'],
     battle: ['Battles in a minute', 'Heroes fight on their own. Your decisions come before the clash: who stands in front, who strikes from behind.'],
     squad: ['A squad of five', 'Five classes, four factions. Build a 2×3 formation and chase faction synergies.'],
     depth: 'Floors are generated forever. Every 10th has a boss, every 50th a new layer with its own creatures and light.',
@@ -115,7 +117,9 @@ export default function Landing({ bestiary }) {
             <main>
                 <RiftHero playHref={playHref} cta={copy.cta} tagline={copy.tagline} pitch={copy.pitch} note={copy.note} />
 
-                <section id="battle" className="relative z-10 -mt-[75vh] overflow-x-clip px-4 pb-20 pt-8">
+                <Trailer title={copy.trailer[0]} text={copy.trailer[1]} />
+
+                <section id="battle" className="relative overflow-x-clip px-4 pb-20 pt-16">
                     <div aria-hidden data-layer="120" className="absolute -left-10 top-10 h-72 w-72 rounded-full bg-abyss-1/10 blur-3xl" />
                     <div aria-hidden data-layer="220" className="absolute -right-10 top-1/2 h-80 w-80 rounded-full bg-abyss-2/10 blur-3xl" />
                     <div className="relative mx-auto grid max-w-5xl items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)]">
