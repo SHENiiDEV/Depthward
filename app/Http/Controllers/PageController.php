@@ -19,6 +19,13 @@ class PageController extends Controller
                     'name' => $biome[$class][0], 'class' => $class, 'faction' => $biome[$class][1],
                 ])->values(),
             ])->values(),
+            // A preview summon on the landing uses the game's own drop rates and roster.
+            'summon' => [
+                'rates' => config('progression.summon.rates'),
+                'pool' => collect(config('heroes.heroes'))->map(fn (array $hero, string $key) => [
+                    'key' => $key, 'name' => $hero[0], 'class' => $hero[1], 'faction' => $hero[2], 'rarity' => $hero[3],
+                ])->values(),
+            ],
         ]);
     }
 

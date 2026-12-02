@@ -15,4 +15,12 @@ class LandingTest extends TestCase
             ->has('bestiary.5.creatures', count(config('heroes.classes')))
             ->where('bestiary.3.creatures.0.name', config('heroes.biomes.3.guardian.0')));
     }
+
+    public function test_landing_preview_summon_uses_the_games_rates_and_roster(): void
+    {
+        $this->get('/')->assertOk()->assertInertia(fn ($page) => $page
+            ->where('summon.rates', config('progression.summon.rates'))
+            ->has('summon.pool', count(config('heroes.heroes')))
+            ->where('summon.pool.0.key', array_key_first(config('heroes.heroes'))));
+    }
 }

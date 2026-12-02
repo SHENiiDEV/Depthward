@@ -10,7 +10,7 @@ import { ArenaScene, DescentScene, SeasonScene, SummonScene, TowerScene } from '
 import FogCanvas from '../Components/landing/FogCanvas';
 import HeroCard from '../Components/landing/HeroCard';
 import RiftHero from '../Components/landing/RiftHero';
-import SummonStone from '../Components/landing/SummonStone';
+import TrialSummon from '../Components/landing/TrialSummon';
 import { useIsMobile, useReducedMotion } from '../Components/landing/hooks';
 import { Footer, inputClass } from '../Components/ui';
 
@@ -26,7 +26,7 @@ const copy = {
     battle: ['Battles in a minute', 'Heroes fight on their own. Your decisions come before the clash: who stands in front, who strikes from behind.'],
     squad: ['A squad of five', 'Five classes, four factions. Build a 2×3 formation and chase faction synergies.'],
     depth: 'Floors are generated forever. Every 10th has a boss, every 50th a new layer with its own creatures and light.',
-    finale: ['Gather your squad.', 'The descent begins at floor 1.'],
+    finale: ['Try a summon', 'Break the stone and see who answers. The same odds as in the game.'],
     modes: [
         ['Descent', 'The endless main mode.'],
         ['Tower of Trials', 'Fixed rules, no energy, until your first defeat.'],
@@ -45,14 +45,13 @@ const heroes = [
     { key: 'embris', name: 'Embris', cls: 'Warden', class: 'warden', faction: 'ashen', factionLabel: 'Ashen', rarity: 'Legendary' },
 ];
 
-export default function Landing({ bestiary }) {
+export default function Landing({ bestiary, summon }) {
     const { auth } = usePage().props;
     const root = useRef(null);
     const depthEl = useRef(null);
     const still = useReducedMotion();
     const mobile = useIsMobile();
     const [fx, setFx] = useState(false);
-    const [hot, setHot] = useState(false);
     const playHref = auth.user ? '/camp' : '/register';
     const login = useForm({ email: '', password: '' });
 
@@ -79,8 +78,8 @@ export default function Landing({ bestiary }) {
             rift.to('[data-rift-title]', { y: -0.35 * travel, opacity: 0, ease: 'power1.in', duration: 0.6 }, 0)
                 .to('[data-rift-hint]', { opacity: 0, ease: 'none', duration: 0.15 }, 0)
                 .to('[data-rift-cold]', { opacity: 1, ease: 'none', duration: 1 }, 0)
-                .to('[data-rift-fade]', { opacity: 1, ease: 'power1.inOut', duration: 0.3 }, 0.38)
-                .to('[data-rift-dim]', { opacity: 0.88, ease: 'power1.in', duration: 0.2 }, 0.55);
+                .to('[data-rift-fade]', { opacity: 1, ease: 'power1.inOut', duration: 0.25 }, 0.68)
+                .to('[data-rift-dim]', { opacity: 0.88, ease: 'power1.in', duration: 0.12 }, 0.86);
             gsap.utils.toArray('[data-fade]').forEach((el) =>
                 gsap.from(el, { opacity: 0, y: 40, duration: 0.8, scrollTrigger: { trigger: el, start: 'top 95%' } }));
             // Rock layers: lighter on phones.
@@ -170,13 +169,7 @@ export default function Landing({ bestiary }) {
                     <div className="relative mx-auto -mt-10 max-w-md overflow-hidden rounded-3xl px-6 pb-10 pt-12">
                         <SummonScene className="absolute inset-0" />
                         <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-bg via-bg/30 to-bg/90" />
-                        <div className="relative">
-                            <SummonStone hot={hot} />
-                            <h2 className="mt-6 font-display text-3xl">{copy.finale[0]}</h2>
-                            <p className="mt-2 text-muted">{copy.finale[1]}</p>
-                            <Link href={playHref} onMouseEnter={() => setHot(true)} onMouseLeave={() => setHot(false)} onFocus={() => setHot(true)} onBlur={() => setHot(false)}
-                                className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-amber px-10 text-lg font-semibold text-bg no-underline">{copy.cta}</Link>
-                        </div>
+                        <TrialSummon summon={summon} playHref={playHref} cta={copy.cta} title={copy.finale[0]} text={copy.finale[1]} />
                     </div>
                     {!auth.user && (
                         <form onSubmit={(e) => { e.preventDefault(); login.post('/login'); }} className="mx-auto mt-10 max-w-sm space-y-3 text-left">

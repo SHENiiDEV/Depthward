@@ -35,4 +35,4 @@ export const LANDING_RASTER = [
 // (12.8-22 s) at 4 frames per second, the camera drop between them (11-12.8 s) at the full 24, so the drop gets about
 // a third of the scroll. Mobile frames are a 9:16 crop that pans from the squad to the centre during the drop.
 // scroll: height of the pinned header in vh (more = slower playback).
-export const LANDING_FRAMES = { count: 124, desktop: '/art/landing/frames/d', mobile: '/art/landing/frames/m', ext: 'webp', scroll: 240 };
+export const LANDING_FRAMES = { count: 150, desktop: '/art/landing/descent/d', mobile: '/art/landing/descent/m', ext: 'webp', scroll: 300 };

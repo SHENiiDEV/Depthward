@@ -41,7 +41,7 @@ export default function Trailer({ title, text }) {
     };
 
     return (
-        <section id="trailer" className="relative z-10 -mt-[75vh] px-4 pb-16 pt-8">
+        <section id="trailer" className="relative z-10 -mt-[45vh] px-4 pb-16 pt-8">
             <div className="mx-auto max-w-6xl">
                 <div data-fade className="mb-6 text-center">
                     <h2 className="font-display text-3xl text-amber sm:text-4xl">{title}</h2>
