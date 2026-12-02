@@ -2,6 +2,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import BattleReplay from '../Components/BattleReplay';
 import ModeTabs from '../Components/ModeTabs';
+import { ExpeditionScene } from '../Components/Scenes';
 import { Button } from '../Components/ui';
 import GameLayout from '../Layouts/GameLayout';
 
@@ -19,7 +20,10 @@ export default function Expeditions({ today, week, attemptsLeft, attemptsMax, de
         <GameLayout>
             <Head title="Expeditions" />
             <ModeTabs />
-            <h1 className="font-display text-2xl text-amber">Daily expeditions</h1>
+            <div className="relative mb-3 overflow-hidden rounded-2xl">
+                <ExpeditionScene className="h-32 w-full" />
+                <h1 className="absolute bottom-3 left-4 font-display text-2xl text-amber drop-shadow">Daily expeditions</h1>
+            </div>
             <div className="mt-3 rounded-2xl bg-surface p-4">
                 <p className="text-sm text-muted">Today · {DAYS[today.day]}</p>
                 <p className="font-display text-xl">{today.name}</p>

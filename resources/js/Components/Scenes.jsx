@@ -1,4 +1,4 @@
-// Painted header illustrations for the camp, the tower and the arena.
+// Painted header illustrations for the game screens.
 import { useReducedMotion } from './landing/hooks';
 
 /** A painted scene cropped to its container, with a soft vignette so overlaid text stays legible. */
@@ -42,4 +42,12 @@ export function ArenaScene({ className = '' }) {
 
 export function SummonScene({ className = '' }) {
     return <Painted name="summon" position="50% 70%" className={className} />;
+}
+
+export function ExpeditionScene({ className = '' }) {
+    return <Painted name="expeditions" position="50% 50%" className={className} />;
+}
+
+export function ShopScene({ className = '' }) {
+    return <Painted name="shop" position="60% 50%" className={className} />;
 }

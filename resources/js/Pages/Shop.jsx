@@ -1,5 +1,6 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { ShopScene } from '../Components/Scenes';
 import { Button } from '../Components/ui';
 import { money } from '../money';
 import GameLayout from '../Layouts/GameLayout';
@@ -17,7 +18,10 @@ export default function Shop({ products, currency, comingSoon, premiumUntil, dai
     return (
         <GameLayout>
             <Head title="Shop" />
-            <h1 className="font-display text-2xl text-amber">Shop</h1>
+            <div className="relative overflow-hidden rounded-2xl">
+                <ShopScene className="h-32 w-full" />
+                <h1 className="absolute bottom-3 left-4 font-display text-2xl text-amber drop-shadow">Shop</h1>
+            </div>
             {!emailVerified && <p className="mt-3 rounded-lg bg-surface p-3 text-sm text-danger">Confirm your email to enable purchases. Check your inbox for the Welcome email.</p>}
             {errors.product && <p role="alert" className="mt-3 text-sm text-danger">{errors.product}</p>}
 
