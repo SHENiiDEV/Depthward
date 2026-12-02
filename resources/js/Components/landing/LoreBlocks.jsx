@@ -3,6 +3,7 @@ import { useState } from 'react';
 import HeroArt from '../HeroArt';
 import { CLASS_LABEL, FACTION_LABEL } from '../HeroTile';
 import { AbyssScene, SeasonScene } from '../Scenes';
+import LivingArt from './LivingArt';
 
 // One hero from the roster stands for each faction.
 const FACE = {
@@ -35,8 +36,8 @@ export function Factions({ factions }) {
                                 <button type="button" onClick={() => setPicked(picked === f ? null : f)} aria-pressed={picked === f}
                                     className={`group relative block w-full overflow-hidden rounded-2xl bg-surface text-left transition-all duration-300 ${role === 'dim' ? 'opacity-40' : ''}`}
                                     style={{ boxShadow: role ? `inset 0 0 0 2px ${face.color}, 0 0 30px ${face.color}44` : `inset 0 0 0 1px ${face.color}55` }}>
-                                    <div className="relative aspect-[4/5] overflow-hidden" style={{ background: `radial-gradient(ellipse at 50% 30%, ${face.color}40, #0b0d14 70%)` }}>
-                                        <HeroArt hero={{ ...face, name: factions.labels[f], faction: f }} variant="figure" className="absolute inset-x-0 bottom-0 mx-auto h-[95%] w-auto transition-transform duration-500 group-hover:scale-105" />
+                                    <div className="relative aspect-[4/5] overflow-hidden bg-surface">
+                                        <LivingArt name={face.key} className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                                         <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-surface to-transparent" />
                                     </div>
                                     <div className="p-4">
@@ -73,8 +74,14 @@ export function SeasonBlock({ season, playHref, cta }) {
                         <p className="mt-2 max-w-md text-muted">Every player can earn {season.hero.name}: at pass level {season.heroLevelPass} with the Season Pass, or at level {season.heroLevelFree} on the free track.</p>
                         <Link href={playHref} className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-amber px-8 font-semibold text-bg no-underline">{cta}</Link>
                     </div>
-                    <HeroArt hero={{ ...season.hero, rarity: 'legendary' }} variant="figure" alt={`${season.hero.name}, the season's legendary hero`}
-                        className="mx-auto h-72 w-auto drop-shadow-[0_0_24px_rgba(232,180,90,0.45)] sm:h-96 md:mr-8" />
+                    {season.hero.key === 'season_1' ? (
+                        <div className="relative mx-auto aspect-[4/5] w-64 overflow-hidden sm:w-80 md:mr-0" style={{ maskImage: 'linear-gradient(to right, transparent, #000 25%)', WebkitMaskImage: 'linear-gradient(to right, transparent, #000 25%)' }}>
+                            <LivingArt name="auriel" alt={`${season.hero.name}, the season's legendary hero`} className="h-full w-full object-cover" />
+                        </div>
+                    ) : (
+                        <HeroArt hero={{ ...season.hero, rarity: 'legendary' }} variant="figure" alt={`${season.hero.name}, the season's legendary hero`}
+                            className="mx-auto h-72 w-auto drop-shadow-[0_0_24px_rgba(232,180,90,0.45)] sm:h-96 md:mr-8" />
+                    )}
                 </div>
             </div>
         </section>

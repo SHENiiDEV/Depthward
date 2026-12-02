@@ -20,9 +20,14 @@ use App\Http\Controllers\TowerController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PageController::class, 'home'])->name('home');
-Route::get('/terms', fn () => app(PageController::class)->legal('terms'))->name('terms');
-Route::get('/privacy', fn () => app(PageController::class)->legal('privacy'))->name('privacy');
-Route::get('/refund', fn () => app(PageController::class)->legal('refund'))->name('refund');
+Route::get('/terms', [PageController::class, 'legal'])->defaults('page', 'terms')->name('terms');
+Route::get('/privacy', [PageController::class, 'legal'])->defaults('page', 'privacy')->name('privacy');
+Route::get('/refund', [PageController::class, 'legal'])->defaults('page', 'refund')->name('refund');
+Route::get('/cookies', [PageController::class, 'legal'])->defaults('page', 'cookies')->name('cookies');
+Route::get('/about', [PageController::class, 'about'])->name('about');
+Route::get('/faq', [PageController::class, 'faq'])->name('faq');
+Route::get('/guides', [PageController::class, 'guides'])->name('guides');
+Route::get('/guides/{slug}', [PageController::class, 'guide'])->where('slug', '[a-z0-9-]+')->name('guides.show');
 
 Route::post('/payments/callback', [PaymentController::class, 'callback'])->middleware('throttle:60,1')->name('payments.callback');
 

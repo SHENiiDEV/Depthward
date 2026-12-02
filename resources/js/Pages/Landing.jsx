@@ -3,7 +3,6 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useEffect, useRef, useState } from 'react';
 import BattleCanvas from '../Components/landing/BattleCanvas';
-import AbyssBoss from '../Components/landing/AbyssBoss';
 import Bestiary from '../Components/landing/Bestiary';
 import Trailer from '../Components/landing/Trailer';
 import { Factions, Faq, Rebirth, SeasonBlock } from '../Components/landing/LoreBlocks';
@@ -13,7 +12,8 @@ import HeroCard from '../Components/landing/HeroCard';
 import RiftHero from '../Components/landing/RiftHero';
 import TrialSummon from '../Components/landing/TrialSummon';
 import { useIsMobile, useReducedMotion } from '../Components/landing/hooks';
-import { Footer, inputClass } from '../Components/ui';
+import { Field, Footer, inputClass } from '../Components/ui';
+import LivingArt from '../Components/landing/LivingArt';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -55,6 +55,7 @@ export default function Landing({ bestiary, summon, factions, season, rebirth, p
     const [fx, setFx] = useState(false);
     const playHref = auth.user ? '/camp' : '/register';
     const login = useForm({ email: '', password: '' });
+    const heart = bestiary[bestiary.length - 1];
 
     // Heavy background loads after the text and button have rendered.
     useEffect(() => {
@@ -173,22 +174,46 @@ export default function Landing({ bestiary, summon, factions, season, rebirth, p
 
                 <Faq pace={pace} />
 
-                <section className="relative overflow-hidden px-4 pb-24 pt-16 text-center">
-                    <AbyssBoss still={still || mobile} />
-                    <div className="relative mx-auto -mt-10 max-w-md overflow-hidden rounded-3xl px-6 pb-10 pt-12">
-                        <SummonScene className="absolute inset-0" />
-                        <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-bg via-bg/30 to-bg/90" />
-                        <TrialSummon summon={summon} playHref={playHref} cta={copy.cta} title={copy.finale[0]} text={copy.finale[1]} />
+                <section aria-labelledby="heart-title" className="relative overflow-hidden">
+                    <div className="relative mx-auto max-w-7xl">
+                        <LivingArt name="boss" alt={`${heart.creatures[0].name}, the boss of ${heart.name}`} className="aspect-[4/5] w-full object-cover sm:aspect-[16/9]" />
+                        <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bg via-transparent to-bg" />
+                        <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-bg via-transparent to-bg" />
+                        <div className="absolute inset-x-0 bottom-0 px-4 pb-10 sm:px-10">
+                            <p className="text-sm text-abyss-2">Floors {heart.floors[0]}–{heart.floors[1]} · {heart.name}</p>
+                            <h2 id="heart-title" className="mt-2 max-w-xl font-display text-3xl sm:text-5xl">{heart.creatures[0].name} guards the end of the first circle</h2>
+                            <p className="mt-3 max-w-lg text-lg text-muted">A boss holds every 10th floor. Past this one the circle begins again, with elites.</p>
+                        </div>
                     </div>
-                    {!auth.user && (
-                        <form onSubmit={(e) => { e.preventDefault(); login.post('/login'); }} className="mx-auto mt-10 max-w-sm space-y-3 text-left">
-                            <p className="text-center text-sm text-muted">Already playing? Log in</p>
-                            <input type="email" aria-label="Email" placeholder="Email" className={inputClass} value={login.data.email} onChange={(e) => login.setData('email', e.target.value)} />
-                            <input type="password" aria-label="Password" placeholder="Password" className={inputClass} value={login.data.password} onChange={(e) => login.setData('password', e.target.value)} />
-                            {login.errors.email && <p role="alert" className="text-sm text-danger">{login.errors.email}</p>}
-                            <button disabled={login.processing} className="min-h-11 w-full rounded-lg border border-surface-2 font-semibold hover:bg-surface-2">Log in</button>
-                        </form>
-                    )}
+                </section>
+
+                <section className="px-4 pb-24 pt-10">
+                    <div className={`mx-auto grid max-w-5xl gap-6 ${auth.user ? 'max-w-xl' : 'md:grid-cols-[1.2fr_1fr]'}`}>
+                        <div className="relative overflow-hidden rounded-3xl px-6 pb-10 pt-12 text-center ring-1 ring-abyss-1/30">
+                            <SummonScene className="absolute inset-0" />
+                            <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-bg/80 via-bg/30 to-bg/90" />
+                            <TrialSummon summon={summon} playHref={playHref} cta={copy.cta} title={copy.finale[0]} text={copy.finale[1]} />
+                        </div>
+                        {!auth.user && (
+                            <form onSubmit={(e) => { e.preventDefault(); login.post('/login'); }} className="flex flex-col justify-center rounded-3xl bg-surface p-6 ring-1 ring-surface-2 sm:p-8">
+                                <h2 className="font-display text-2xl">Already descending?</h2>
+                                <p className="mt-1 text-sm text-muted">Log in and pick up where your squad left off.</p>
+                                <div className="mt-6 space-y-4">
+                                    <Field label="Email" error={login.errors.email}>
+                                        <input type="email" autoComplete="email" className={inputClass} value={login.data.email} onChange={(e) => login.setData('email', e.target.value)} />
+                                    </Field>
+                                    <Field label="Password">
+                                        <input type="password" autoComplete="current-password" className={inputClass} value={login.data.password} onChange={(e) => login.setData('password', e.target.value)} />
+                                    </Field>
+                                </div>
+                                <button disabled={login.processing} className="mt-6 min-h-11 w-full rounded-lg bg-text font-semibold text-bg transition hover:brightness-90 disabled:opacity-50">Log in</button>
+                                <div className="mt-4 flex justify-between text-sm">
+                                    <Link href="/forgot-password">Forgot password?</Link>
+                                    <Link href="/register">Create account</Link>
+                                </div>
+                            </form>
+                        )}
+                    </div>
                 </section>
             </main>
             <Footer />
