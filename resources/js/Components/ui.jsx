@@ -1,4 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
+import Logo from './Logo';
 
 export function Button({ children, className = '', variant = 'primary', ...props }) {
     const base = 'inline-flex min-h-11 items-center justify-center rounded-lg px-6 font-semibold transition-colors duration-100 disabled:cursor-not-allowed disabled:opacity-40';
@@ -43,7 +44,7 @@ export function Footer() {
             <div className="mx-auto max-w-6xl">
                 <div className="grid gap-10 md:grid-cols-[1.3fr_repeat(4,1fr)]">
                     <div>
-                        <Link href="/" className="font-display text-2xl font-bold text-amber no-underline">Depthward</Link>
+                        <Link href="/" aria-label="Depthward home" className="no-underline"><Logo size="lg" /></Link>
                         <p className="mt-3 max-w-xs">A free dark-fantasy auto-battler in your browser. There is no bottom.</p>
                     </div>
                     {FOOTER_LINKS.map(([title, links]) => (
@@ -90,7 +91,7 @@ export function SiteLayout({ children }) {
         <div className="flex min-h-screen flex-col">
             <header className="sticky top-0 z-20 border-b border-surface-2 bg-bg/85 backdrop-blur">
                 <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-                    <Link href="/" className="font-display text-xl font-bold text-amber no-underline">Depthward</Link>
+                    <Link href="/" aria-label="Depthward home" className="no-underline"><Logo /></Link>
                     <nav aria-label="Site" className="flex items-center gap-1 sm:gap-4">
                         {nav.map(([label, href]) => <Link key={href} href={href} className="hidden min-h-11 items-center px-2 text-sm text-muted no-underline hover:text-text sm:inline-flex">{label}</Link>)}
                         <Link href={auth.user ? '/camp' : '/register'} className="inline-flex min-h-11 items-center rounded-lg bg-amber px-5 font-semibold text-bg no-underline">Play free</Link>
@@ -114,7 +115,7 @@ export function Shell({ children, backdrop = false }) {
                 </div>
             )}
             <header className="flex items-center justify-between px-4 py-4">
-                <Link href="/" className="font-display text-2xl font-bold tracking-wide text-amber no-underline">Depthward</Link>
+                <Link href="/" aria-label="Depthward home" className="no-underline"><Logo /></Link>
             </header>
             <main className="flex flex-1 flex-col items-center px-4 pt-4">
                 {flash.status && <p className="mb-4 w-full max-w-md rounded-lg bg-surface-2 p-3 text-sm">{flash.status}</p>}

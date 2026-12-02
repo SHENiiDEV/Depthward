@@ -1,4 +1,5 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import Logo from '../Components/Logo';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useEffect, useRef, useState } from 'react';
@@ -108,9 +109,9 @@ export default function Landing({ bestiary, summon, factions, season, rebirth, p
             {fx && <FogCanvas />}
 
             <header className="fixed inset-x-0 top-0 z-20 flex items-center justify-between bg-bg/70 px-4 py-3 backdrop-blur">
-                <Link href="/" className="font-display text-xl font-bold text-amber no-underline">Depthward</Link>
+                <Link href="/" aria-label="Depthward home" className="no-underline"><Logo /></Link>
                 <div className="flex items-center gap-4">
-                    <span className="text-sm text-muted" aria-live="off">Depth <b ref={depthEl} className="text-text">0</b></span>
+                    <span className="hidden text-sm text-muted sm:inline" aria-live="off">Depth <b ref={depthEl} className="text-text">0</b></span>
                     <Link href={playHref} className="inline-flex min-h-11 items-center rounded-lg bg-amber px-5 font-semibold text-bg no-underline">{copy.cta}</Link>
                 </div>
             </header>
