@@ -31,7 +31,7 @@ export function Card({ children, className = '' }) {
 const FOOTER_LINKS = [
     ['Game', [['Play free', '/register'], ['Log in', '/login'], ['Guides', '/guides'], ['FAQ', '/faq']]],
     ['Guides', [['Your first hour', '/guides/beginners-guide'], ['Factions', '/guides/factions-and-synergies'], ['Summon rates', '/guides/summoning-rates-and-pity'], ['Rebirth', '/guides/rebirth-and-the-abyss']]],
-    ['Company', [['About us', '/about'], ['Contact', null]]],
+    ['Company', [['About us', '/about'], ['Contact', '/contact']]],
     ['Legal', [['Terms & Conditions', '/terms'], ['Privacy Policy', '/privacy'], ['Refund Policy', '/refund'], ['Cookie Policy', '/cookies']]],
 ];
 
@@ -53,9 +53,7 @@ export function Footer() {
                             <ul className="space-y-2">
                                 {links.map(([label, href]) => (
                                     <li key={label}>
-                                        {href
-                                            ? <Link href={href} className="text-muted no-underline hover:text-amber">{label}</Link>
-                                            : <a href={`mailto:${company.email}`} className="text-muted no-underline hover:text-amber">{label}</a>}
+                                        <Link href={href} className="text-muted no-underline hover:text-amber">{label}</Link>
                                     </li>
                                 ))}
                             </ul>
@@ -86,7 +84,7 @@ export function Footer() {
 /** Header and footer for the public content pages: guides, FAQ, about and legal documents. */
 export function SiteLayout({ children }) {
     const { auth } = usePage().props;
-    const nav = [['Guides', '/guides'], ['FAQ', '/faq'], ['About', '/about']];
+    const nav = [['Guides', '/guides'], ['FAQ', '/faq'], ['About', '/about'], ['Contact', '/contact']];
     return (
         <div className="flex min-h-screen flex-col">
             <header className="sticky top-0 z-20 border-b border-surface-2 bg-bg/85 backdrop-blur">

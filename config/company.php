@@ -7,5 +7,5 @@ return [
     'email' => env('COMPANY_EMAIL', 'support@example.com'),
 
     // Bump when Terms / Privacy texts change; stored with each consent.
-    'documents_version' => env('LEGAL_DOCUMENTS_VERSION', '2026-12-01'),
+    'documents_version' => env('LEGAL_DOCUMENTS_VERSION', '2026-12-07'),
 ];

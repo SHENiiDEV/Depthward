@@ -35,7 +35,7 @@ export default function Faq({ groups }) {
                             </div>
                         </section>
                     ))}
-                    <p className="text-muted">Still stuck? Write to <a href={`mailto:${company.email}`}>{company.email}</a> or read the <Link href="/guides">guides</Link>.</p>
+                    <p className="text-muted">Still stuck? <Link href="/contact">Contact us</Link>, write to <a href={`mailto:${company.email}`}>{company.email}</a> or read the <Link href="/guides">guides</Link>.</p>
                 </div>
             </div>
         </SiteLayout>
