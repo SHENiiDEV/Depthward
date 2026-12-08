@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\VerifyEmailController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\ExpeditionController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\PageController;
@@ -25,6 +26,8 @@ Route::get('/privacy', [PageController::class, 'legal'])->defaults('page', 'priv
 Route::get('/refund', [PageController::class, 'legal'])->defaults('page', 'refund')->name('refund');
 Route::get('/cookies', [PageController::class, 'legal'])->defaults('page', 'cookies')->name('cookies');
 Route::get('/about', [PageController::class, 'about'])->name('about');
+Route::get('/contact', [ContactController::class, 'show'])->name('contact');
+Route::post('/contact', [ContactController::class, 'send'])->middleware('throttle:5,10')->name('contact.send');
 Route::get('/faq', [PageController::class, 'faq'])->name('faq');
 Route::get('/guides', [PageController::class, 'guides'])->name('guides');
 Route::get('/guides/{slug}', [PageController::class, 'guide'])->where('slug', '[a-z0-9-]+')->name('guides.show');
